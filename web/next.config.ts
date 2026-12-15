@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 // The browser talks only to this site; /api/engine/* is proxied to the chart engine, so birth data travels
 // in POST bodies to one origin and the engine needs no CORS.
+// No silent fallback on Vercel: a build without ENGINE_URL would proxy to localhost and every chart would fail.
+if (process.env.VERCEL && !process.env.ENGINE_URL) throw new Error("ENGINE_URL is not set for this Vercel build");
 const ENGINE_URL = (process.env.ENGINE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
