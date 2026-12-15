@@ -10,3 +10,7 @@ export const SITE = {
 } as const;
 
 export const absoluteUrl = (path: string) => `${SITE.url}${path === "/" ? "" : path}`;
+
+// Search engines index the site only once this is "true" (set it when the real domain goes live), so the
+// temporary vercel.app address never competes with the final domain.
+export const INDEXABLE = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";

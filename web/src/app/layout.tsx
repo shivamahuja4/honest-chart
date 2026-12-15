@@ -6,7 +6,7 @@ import { Fraunces, Inter } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { themeScript } from "@/components/ThemeToggle";
-import { SITE } from "@/lib/site";
+import { INDEXABLE, SITE } from "@/lib/site";
 
 import "./globals.css";
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   applicationName: SITE.name,
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: SITE.name, locale: "en_US", url: "/" },
-  robots: { index: true, follow: true, "max-image-preview": "large" },
+  robots: INDEXABLE ? { index: true, follow: true, "max-image-preview": "large" } : { index: false, follow: false },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
     other: verificationOther,
