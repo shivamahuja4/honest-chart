@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ASPECT_GLYPHS, type Chart, glyph } from "@/lib/chart";
 
 // Placements, houses and aspects as text tables: the accessible version of the wheel, and easy to check.
@@ -5,7 +7,8 @@ import { ASPECT_GLYPHS, type Chart, glyph } from "@/lib/chart";
 const th = "px-2.5 py-2 text-left font-semibold text-muted";
 const td = "px-2.5 py-2 border-t border-border";
 
-export function ChartTables({ chart }: { chart: Chart }) {
+// `links` maps "Body|Sign" to an approved placement page; other placements stay plain text.
+export function ChartTables({ chart, links = {} }: { chart: Chart; links?: Record<string, string> }) {
   return (
     <div className="grid gap-8">
       <section aria-labelledby="placements-h">
@@ -38,7 +41,11 @@ export function ChartTables({ chart }: { chart: Chart }) {
                 <tr key={b.name}>
                   <td className={td}>
                     <span aria-hidden="true" className="inline-block w-6 text-accent">{glyph(b.name)}</span>
-                    {b.name}
+                    {links[`${b.name}|${b.sign}`] ? (
+                      <Link href={links[`${b.name}|${b.sign}`]} className="underline">{b.name}</Link>
+                    ) : (
+                      b.name
+                    )}
                   </td>
                   <td className={`${td} tabular-nums`}>
                     {b.display}

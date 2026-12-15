@@ -11,11 +11,44 @@ The strategy and build plan live in the Claude Doc "Honest Chart: ad-funded grow
 | 1 | Astro.com comparison for 20+ reference births, including house cusps | Done 15 Dec 2026: 20 births, every house cusp and UT time matches Astro.com (PR #5, `engine/tests/test_astrocom_cusps.py`) |
 | 2 | Site shell: Next.js, design tokens, light and dark themes, reserved ad slots, trust pages, "How we calculate", analytics, Search Console, Bing, sitemap index | Done (PR #2) |
 | 3 | Birth chart, Big Three, unknown-time flow, share cards, city search; first deploy on Vercel (vercel.app, not indexed) | Done (PR #3) |
-| 4 | Horoscope pipeline: transit facts per sign, snippet library, 7-day generation, review page, 48 sign pages, today's sky, daily rebuild | In progress: daily sky facts, today's sky page, daily rebuild, 24 daily sign pages (today and tomorrow) and the fact checker in review; weekly drafting run, weekly and monthly pages next |
-| 5 | Email: sign-up, double opt-in, daily per-sign and Sunday letters; installable web app | Not started |
-| 6 | Evergreen page sets, smoke test, uptime check, launch | Not started |
+| 4 | Horoscope pipeline: daily sky facts, today's sky, 24 daily sign pages (today and tomorrow), fact checker, weekly writing run, daily rebuild | Done (PR #10) |
+| 5 | Installable web app | Done (PR #10). Email is on hold until the domain is live and there are visitors (Shivam, 15 Dec 2026) |
+| 6 | Almanac 2026 to 2028, 323 evergreen URLs (`docs/EVERGREEN.md`), hourly smoke test | Done (PR #10) |
 
 Phase 2 and the ad-network gates are in the strategy doc.
+
+## Growth phase: traffic plan to $500 a month
+
+Plan: Claude Doc "Plan traffic to reach $500/month from ads" (https://claude.ai/artifact/KCJdH5wcgcWh7Qw56igpJo).
+Target $500/month from ads by June 2027 (a stretch; likely $100 to $250 in June and $500 by September or
+October). Ad gates: AdSense once about 40 pages are live (late January 2027), Journey by Mediavine at 5,000
+sessions a month with a 4-month-old domain (about April), Raptive at 25,000 page views (about June). Channels:
+Google, Bing with IndexNow, AI answer engines, Pinterest.
+
+Page order (each text written, reviewed and approved by Claude, about 40 pages a week):
+
+| Due | Set | Pages |
+|---|---|---|
+| 5 Jan 2027 | yearly-2027 | 12 |
+| 15 Jan | events in 2027 | about 20 |
+| 20 Jan | signs (done 15 Dec) and hubs | 12 |
+| Jan to Feb | compatibility | 78 |
+| Feb to Mar | placements | 156 |
+| Mar onward | new sets: planet in house (120), rising (12), monthly 2027 (144), Moon calendar (12) | 288 |
+
+Build order:
+
+| Month | Build | Status |
+|---|---|---|
+| Dec | IndexNow ping in the daily cron; robots.txt naming AI crawlers; domain switch-over and indexing on (needs Shivam's domain) | IndexNow and robots in progress |
+| Jan | Remember-my-sign home; links from chart results to placement pages; Pinterest pin images (1000x1500, from engine data and approved texts); ad slots wired but off | Not started |
+| Feb | Email (if Shivam lifts the hold); "compare with a partner" share link (data in the URL fragment) | Not started |
+| Mar | Planet-in-house, rising and monthly 2027 sets | Not started |
+| Apr | "Remind me" for events; speed pass (Lighthouse mobile 90+) | Not started |
+| May to Jun | Journey, then Raptive applications | Not started |
+
+Shivam's part: register the domain; Search Console, Bing and analytics on domain day; `CONTENT_GITHUB_TOKEN` in
+Vercel; a Pinterest business account; the AdSense application; merging code PRs here.
 
 ## Hosting (since week 3)
 
@@ -27,8 +60,10 @@ Domain launch checklist: register the domain, add it to the `honest-chart` proje
 and `NEXT_PUBLIC_ALLOW_INDEXING=true`, verify Search Console and Bing, submit `/sitemap.xml`.
 
 Horoscope texts (decided by Shivam, 15 Dec 2026): the snippet library and generated horoscopes live in the
-private repo `shivamahuja4/honest-chart-content`, never here. A weekly scheduled run drafts the coming week as a
-PR there; Shivam reviews and merges. The site reads that repo with a read-only token (`CONTENT_GITHUB_TOKEN`,
+private repo `shivamahuja4/honest-chart-content`, never here. Claude writes, reviews, approves and merges
+all texts there (Shivam's decision, 15 Dec 2026); Shivam can still edit or revert anything. A weekly scheduled run
+(Wednesdays) writes the coming Monday to Sunday, does a separate review pass, runs the fact checker, marks the days
+approved and merges its PR; a day that fails stays a draft. The site reads that repo with a read-only token (`CONTENT_GITHUB_TOKEN`,
 Contents: read on that repo only) and shows a text only when its day file says `"status": "approved"`. Until then
 each sign page shows the day's real sky facts with a note that the reading is being edited. Every draft must pass
 `python engine/horoscope_check.py <file>`, which rejects any aspect, ingress, station, phase, house or time the
@@ -36,6 +71,9 @@ engine did not find for that day and sign.
 
 Daily rebuild: `/today` and the sign pages are cached under the `daily` tag. Vercel Cron calls
 `/api/cron/daily` at 05:10 UTC (just after midnight ET) with `CRON_SECRET`; there is no time-based revalidation.
+
+Labels on AI-assisted text say it was written with AI help and checked against our own calculations; they never
+claim that a person edited it.
 
 Open before launch: rate-limit the chart API (Vercel Firewall rule or in-app), legal
 review of Privacy and Terms.

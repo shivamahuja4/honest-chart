@@ -17,6 +17,10 @@ export default function Privacy() {
         them unless you choose to save a chart. A chart you save without an account stays on your own device.
       </p>
       <p>Links you share keep the birth details after the # sign in the address, which browsers do not send to our servers.</p>
+      <p>
+        If you pick your sign on the home page, we remember it in your browser&apos;s own storage on this device, so
+        the home page can open on your horoscope. It is never sent to us. Choose &ldquo;Change sign&rdquo; to forget it.
+      </p>
 
       <h2>Analytics</h2>
       <p>
