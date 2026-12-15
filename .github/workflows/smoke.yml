@@ -1,0 +1,31 @@
+name: smoke
+# Hourly check of the live site and engine. A failed run emails the repository owner (GitHub's default
+# notification for failed scheduled workflows), which is our uptime alert. Free: this repository is public.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Playwright only, not the whole site's dependencies.
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/smoke.mjs
+        env:
+          SITE_URL: https://honest-chart.vercel.app
+          ENGINE_URL: https://honest-chart-engine.vercel.app
