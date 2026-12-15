@@ -111,7 +111,7 @@ export async function HoroscopeView({ sign, offset }: { sign: string; offset: 0 
           {reading.split(/\n\n+/).map((p, i) => (
             <p key={i} className="mb-4 text-[1.125rem] leading-relaxed">{p}</p>
           ))}
-          <p className="text-sm text-muted">Written with AI help from the real sky, edited by a person.</p>
+          <p className="text-sm text-muted">Written with AI help from the real sky and reviewed against our own calculations.</p>
         </article>
       ) : (
         <p className="mt-6 text-[1.0625rem] text-muted">
