@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 import birth_time as bt
 import chart as C
 from cities import search_cities
+import almanac
 import sky
 
 app = FastAPI(title="Honest Chart engine", version="0.1.0")
@@ -94,3 +95,12 @@ def daily_sky(date: dt.date, tz: str = Query("America/New_York", max_length=64))
 def daily_sign_facts(date: dt.date, tz: str = Query("America/New_York", max_length=64)):
     day = _sky_day(date, tz)
     return JSONResponse({"date": day["date"], "timezone": tz, "signs": sky.sign_facts(day)}, headers=SKY_CACHE)
+
+
+@app.get("/api/almanac")
+def almanac_2026_2028():
+    """Sign ingresses, retrogrades, new and full Moons and eclipses for the fixed 2026 to 2028 window."""
+    try:
+        return JSONResponse(almanac.almanac(), headers=SKY_CACHE)
+    except C.EphemerisMissing as e:
+        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})

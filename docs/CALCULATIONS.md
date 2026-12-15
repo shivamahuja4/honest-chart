@@ -97,7 +97,35 @@ stations, lunar phases, houses and clock times that appear in that sign's facts 
 "next", "last", "coming" or "upcoming" are allowed, since they point outside the day. Tests:
 `engine/tests/test_horoscope_check.py`.
 
-## 7. Evidence
+## 7. Almanac (`engine/almanac.py`, `GET /api/almanac`)
+
+The facts behind the evergreen pages (sign dates, planet-in-sign periods, Mercury retrograde, full Moons,
+eclipses). The window is fixed, 1 Jan 2026 to 1 Jan 2029 UTC, so every page set built from it is finite.
+
+- **Sign periods:** every tropical sign entry of the Sun, Moon and Mercury to Pluto, found by sampling
+  (Moon every 6 h, Mercury every 12 h, Sun, Venus and Mars daily, slower planets every 2 days) and bisecting
+  to the second. Retrograde re-entries into the previous sign are kept and flagged (`retrograde_entry`).
+  The first period's start and the last period's end fall outside the window and are left empty.
+- **Retrogrades:** station retrograde to station direct for Mercury to Pluto, with sign and degree at each
+  station. A station is where geocentric longitude speed changes sign.
+- **New and full Moons:** Sun–Moon elongation of 0° and 180°, to the second, with the Moon's sign and degree.
+- **Eclipses:** Swiss Ephemeris global solar eclipse search and lunar eclipse search; type is total,
+  annular, hybrid, partial or penumbral.
+- The whole almanac is computed once per process (about 0.6 s, about 100 KB of JSON) and served with the
+  immutable cache headers of the daily sky.
+
+Evidence (`engine/tests/test_almanac.py`, in CI), measured 15 Dec 2026:
+
+| Check | Independent reference | Worst difference | Test tolerance |
+|---|---|---|---|
+| New and full Moons (75) | DE421 via Skyfield `moon_phases` | 1.07 s | 10 s |
+| Sun into Aries, Cancer, Libra, Capricorn | DE421 via Skyfield `seasons` | 0.96 s | 60 s |
+| Lunar eclipses (8): time of greatest eclipse and type | Skyfield `eclipselib` on DE421 | 4.2 s, all types match | 120 s |
+| Solar eclipses (6): date and type | NASA Five Millennium Canon dates; DE421 new Moon within 3 h, Moon's latitude under 1.6° | all match | exact date and type |
+| Sign entries | DE421 longitude is on opposite sides of the boundary 2 min (Moon) or 20 min (others) either side | all pass | as stated |
+| Stations | DE421 longitude moves the expected way 2 days (Mercury, Venus, Mars) or 6 days (others) either side of each station | all pass | as stated |
+
+## 8. Evidence
 
 ### NASA JPL DE421 cross-check (`engine/tests/test_crosscheck_de421.py`, in CI)
 

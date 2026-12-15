@@ -69,3 +69,13 @@ def test_sky_signs_endpoint_and_bad_input():
     assert r.status_code == 200 and len(r.json()["signs"]) == 12
     assert client.get("/api/sky", params={"date": "2026-03-03", "tz": "Mars/Olympus"}).status_code == 422
     assert client.get("/api/sky", params={"date": "1700-01-01"}).status_code == 422
+
+
+def test_almanac_endpoint_covers_the_fixed_window():
+    r = client.get("/api/almanac")
+    assert r.status_code == 200
+    assert "immutable" in r.headers["cache-control"]
+    body = r.json()
+    assert body["window"]["start"].startswith("2026-01-01") and body["window"]["end"].startswith("2029-01-01")
+    assert len(body["eclipses"]) == 14
+    assert {"sign_periods", "retrogrades", "lunations"} <= body.keys()
