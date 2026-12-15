@@ -25,7 +25,9 @@ export const HOROSCOPE_PAGES: StaticPage[] = [
   ]),
 ];
 
-// Child sitemaps listed in the sitemap index. Add one entry per page set (signs, placements, ...).
+// Child sitemaps listed in the sitemap index. Add one entry per page set. The evergreen sets (signs, compatibility,
+// placements, the 2027 yearly horoscopes and sky events) list only approved pages: see EVERGREEN_SITEMAPS in
+// src/lib/evergreen.ts.
 export const SITEMAPS = [
   { path: "/sitemaps/pages.xml", pages: STATIC_PAGES },
   { path: "/sitemaps/horoscopes.xml", pages: HOROSCOPE_PAGES },
