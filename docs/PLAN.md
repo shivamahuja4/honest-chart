@@ -37,5 +37,5 @@ engine did not find for that day and sign.
 Daily rebuild: `/today` and the sign pages are cached under the `daily` tag. Vercel Cron calls
 `/api/cron/daily` at 05:10 UTC (just after midnight ET) with `CRON_SECRET`; there is no time-based revalidation.
 
-Open before launch: rate-limit the chart API (Vercel Firewall rule or in-app), Astro.com cusp check, legal
+Open before launch: rate-limit the chart API (Vercel Firewall rule or in-app), legal
 review of Privacy and Terms.
