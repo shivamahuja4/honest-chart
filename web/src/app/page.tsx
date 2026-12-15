@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
+import { MySign } from "@/components/MySign";
+import { getTexts } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
 import { SITE } from "@/lib/site";
 
@@ -21,7 +23,8 @@ const PROMISES = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const [guides, yearly] = await Promise.all([getTexts("signs"), getTexts("yearly-2027")]);
   return (
     <>
       <JsonLd
@@ -51,6 +54,11 @@ export default function Home() {
           <Link href="/how-we-calculate" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 font-medium hover:bg-surface-2">
             See how we calculate
           </Link>
+        </div>
+      </section>
+      <section aria-label="Your sign" className="mx-auto mb-10 max-w-5xl px-4">
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <MySign guides={Object.keys(guides)} yearly={Object.keys(yearly)} />
         </div>
       </section>
       <section aria-label="What makes us different" className="mx-auto grid max-w-5xl gap-4 px-4 sm:grid-cols-3">

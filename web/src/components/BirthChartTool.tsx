@@ -7,6 +7,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { BigThreeCard } from "@/components/BigThreeCard";
 import { ChartTables } from "@/components/ChartTables";
 import { ChartWheel } from "@/components/ChartWheel";
+import { saveMySign, useMySign } from "@/lib/mySign";
 import {
   type Chart,
   type ChartInput,
@@ -27,7 +28,7 @@ const cityLabel = (c: City) => [c.name, c.admin1 && !/^\d+$/.test(c.admin1) ? c.
 
 type Shared = { sun: string; moon: string | null; rising: string | null };
 
-export function BirthChartTool() {
+export function BirthChartTool({ links = {} }: { links?: Record<string, string> }) {
   const ids = { date: useId(), time: useId(), city: useId(), list: useId() };
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -317,6 +318,7 @@ export function BirthChartTool() {
             <div className="mt-4">
               <BigThreeCard sun={b3.sun} moon={b3.moon} moonOptions={b3.moonOptions} rising={b3.rising} />
             </div>
+            <ReadMore sun={b3.sun} links={links} />
           </section>
 
           <AdSlot placement="below-result" id="chart-below-big3" />
@@ -340,9 +342,38 @@ export function BirthChartTool() {
             </div>
           </section>
 
-          <ChartTables chart={chart} />
+          <ChartTables chart={chart} links={links} />
         </div>
       ) : null}
     </div>
+  );
+}
+
+// Reading pages for this chart's Sun sign, shown only when their text is approved.
+function ReadMore({ sun, links }: { sun: string; links: Record<string, string> }) {
+  const slug = sun.toLowerCase();
+  const mine = useMySign();
+  const items = [
+    { href: `/horoscope/${slug}`, label: `${sun} horoscope today` },
+    ...(links[`sign|${slug}`] ? [{ href: links[`sign|${slug}`], label: `${sun}: the guide` }] : []),
+    ...(links[`yearly|${slug}`] ? [{ href: links[`yearly|${slug}`], label: `${sun} in 2027` }] : []),
+  ];
+  return (
+    <ul className="mt-4 flex flex-wrap gap-2">
+      {items.map((i) => (
+        <li key={i.href}>
+          <Link href={i.href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-[0.9375rem] font-medium hover:bg-surface-2">
+            {i.label}
+          </Link>
+        </li>
+      ))}
+      {mine !== undefined && mine !== sun ? (
+        <li>
+          <button type="button" onClick={() => saveMySign(sun)} className="inline-flex min-h-11 items-center rounded-full px-4 text-[0.9375rem] text-muted underline">
+            Show {sun} on my home page
+          </button>
+        </li>
+      ) : null}
+    </ul>
   );
 }

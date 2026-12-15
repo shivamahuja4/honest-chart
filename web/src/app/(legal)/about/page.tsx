@@ -26,8 +26,9 @@ export default function About() {
       </ul>
       <h2>Who writes the readings</h2>
       <p>
-        Our interpretation texts are drafted with the help of AI from the positions our engine calculates, then
-        edited by a person before they are published. We label AI-assisted text.
+        Our interpretation texts are written with the help of AI from the positions our engine calculates. Before
+        anything is published, it is reviewed against our writing rules, and an automatic check confirms that every
+        event and time it names comes from our own calculations. We label AI-assisted text.
       </p>
       <p>
         Questions or corrections are welcome on our <Link href="/contact">contact page</Link>.

@@ -60,7 +60,7 @@ export function EvergreenArticle({
       <p className="lead">{text.description}</p>
       {facts}
       <TextBody body={text.body} />
-      <p className="text-sm text-muted">Written with AI help, edited by a person. Updated {text.updated}.</p>
+      <p className="text-sm text-muted">Written with AI help and reviewed against our own calculations. Updated {text.updated}.</p>
       {related.length ? (
         <>
           <h2>Keep reading</h2>

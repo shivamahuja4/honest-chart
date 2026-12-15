@@ -24,10 +24,12 @@ Read first: `docs/PLAN.md` (build order; the strategy doc is linked there) and `
   Search Console or analytics.
 - **Content voice:** warm, specific, second person, inclusive (partners, they/them), astrology as a lens for
   reflection. No fear, no fate, no health, legal, money or pregnancy predictions. Label AI-assisted text.
+- **Texts:** Claude writes, reviews, approves and merges texts in the private content repo (Shivam's decision,
+  15 Dec 2026). Every horoscope passes `engine/horoscope_check.py`; labels never claim a person edited the text.
 
 ## Workflow
 
-- Never commit to `main`. Branch (`feat/`, `fix/`, `docs/`, `chore/`), push, open a PR. Shivam merges.
+- Never commit to `main`. Branch (`feat/`, `fix/`, `docs/`, `chore/`), push, open a PR. Shivam merges code PRs here.
 - Commit as `shivamahuja4 <shivamahuja4@gmail.com>` (Vercel blocks deploys from commits it cannot match).
 - Keep each PR focused, say what changed and how it was checked. CI must pass.
 - No new paid service, API or credential without Shivam's approval.
