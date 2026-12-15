@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/engine/:path*", destination: `${ENGINE_URL}/api/:path*` }];
   },
+  async headers() {
+    // The service worker must be re-checked on every visit so a fix reaches installed copies quickly.
+    return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
