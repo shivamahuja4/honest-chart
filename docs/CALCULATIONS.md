@@ -61,7 +61,38 @@ Big Three shows both possible Moon signs instead of guessing.
 
 1 Jan 1800 to 31 Dec 2399, the range of the bundled data files. Other dates are refused.
 
-## 6. Evidence
+## 6. Daily sky (`engine/sky.py`, `GET /api/sky`, `GET /api/sky/signs`)
+
+The facts every horoscope and the "Today's sky" page are written from. One local calendar day, midnight to
+midnight in the given time zone (23 or 25 hours on clock-change days). The site uses US Eastern time.
+
+| Fact | How it is found |
+|---|---|
+| Sign changes (ingresses) | Sun, Moon and planets Mercury to Pluto; the moment the tropical longitude crosses a multiple of 30°, forwards or backwards (retrograde) |
+| Exact aspects | Every pair of those ten bodies; conjunction, sextile, square, trine and opposition; the moment the angle between them is exact |
+| Stations | Mercury to Pluto; the moment the longitude speed changes sign (turns retrograde or direct) |
+| Lunar phases | New, first quarter, full and last quarter; the Moon-Sun angle is 0°, 90°, 180° or 270° |
+| Moon phase name at noon | Main phase names only within 6° of exact (about half a day); otherwise waxing or waning crescent or gibbous |
+| Noon positions | All ten bodies at local noon |
+
+Search: the day is sampled every hour, then each crossing is narrowed by bisection to one second. The Moon moves
+about 0.55° an hour, so no two crossings of one kind fit inside an hour.
+
+**Solar houses for Sun-sign horoscopes.** For each Sun sign, that sign is the 1st house, the next sign the 2nd,
+and so on. This is the standard method for Sun-sign columns, since no birth time is known.
+
+**Rulers (horoscopes only).** Modern rulers, as popular Sun-sign horoscopes use them: Aries Mars, Taurus Venus,
+Gemini Mercury, Cancer Moon, Leo Sun, Virgo Mercury, Libra Venus, Scorpio Pluto, Sagittarius Jupiter, Capricorn
+Saturn, Aquarius Uranus, Pisces Neptune. The birth chart page shows traditional rulers with the modern ones in
+brackets.
+
+Evidence (`engine/tests/test_sky.py`, against NASA JPL DE421 through Skyfield), observed 15 Dec 2026:
+- All 50 main lunar phases of 2026 found, none missed or doubled at day edges; worst timing difference 1.0 s.
+- Every exact aspect over 30 days is exact in DE421 to 0.73″ or better.
+- Every ingress over 120 days crosses the sign boundary in DE421 within two minutes either side.
+- Mercury's six 2026 stations: retrograde 26 Feb, 29 Jun, 24 Oct; direct 20 Mar, 23 Jul, 13 Nov (UTC dates).
+
+## 7. Evidence
 
 ### NASA JPL DE421 cross-check (`engine/tests/test_crosscheck_de421.py`, in CI)
 

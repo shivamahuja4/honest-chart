@@ -6,6 +6,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 // "How we calculate" and "About" are in the footer too, so they drop out of the header on narrow phones.
 const NAV = [
+  { href: "/today", label: "Today", className: "" },
   { href: "/birth-chart", label: "Birth chart", className: "" },
   { href: "/how-we-calculate", label: "How we calculate", className: "hidden sm:block" },
   { href: "/about", label: "About", className: "hidden sm:block" },

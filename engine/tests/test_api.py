@@ -55,3 +55,17 @@ def test_cities():
     first = r.json()["results"][0]
     assert first["name"] == "New York City" and first["timezone"] == "America/New_York"
     assert "max-age" in r.headers["cache-control"]
+
+
+def test_sky_endpoint_is_cacheable_and_has_the_full_moon():
+    r = client.get("/api/sky", params={"date": "2026-03-03", "tz": "America/New_York"})
+    assert r.status_code == 200
+    assert "immutable" in r.headers["cache-control"]
+    assert [p["phase"] for p in r.json()["lunar_phases"]] == ["full moon"]
+
+
+def test_sky_signs_endpoint_and_bad_input():
+    r = client.get("/api/sky/signs", params={"date": "2026-03-03"})
+    assert r.status_code == 200 and len(r.json()["signs"]) == 12
+    assert client.get("/api/sky", params={"date": "2026-03-03", "tz": "Mars/Olympus"}).status_code == 422
+    assert client.get("/api/sky", params={"date": "1700-01-01"}).status_code == 422

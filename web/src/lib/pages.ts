@@ -4,6 +4,7 @@ export type StaticPage = { path: string; title: string; updated: string };
 
 export const STATIC_PAGES: StaticPage[] = [
   { path: "/", title: "Home", updated: "2026-12-15" },
+  { path: "/today", title: "Today's sky", updated: "2026-12-15" },
   { path: "/birth-chart", title: "Birth chart", updated: "2026-12-15" },
   { path: "/how-we-calculate", title: "How we calculate", updated: "2026-12-15" },
   { path: "/about", title: "About", updated: "2026-12-15" },
