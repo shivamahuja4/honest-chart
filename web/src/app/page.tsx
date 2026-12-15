@@ -43,13 +43,13 @@ export default function Home() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            href="/how-we-calculate"
+            href="/birth-chart"
             className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-medium text-accent-text hover:opacity-90"
           >
-            See how we calculate
+            Get my birth chart
           </Link>
-          <Link href="/about" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 font-medium hover:bg-surface-2">
-            Why Honest Chart
+          <Link href="/how-we-calculate" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 font-medium hover:bg-surface-2">
+            See how we calculate
           </Link>
         </div>
       </section>

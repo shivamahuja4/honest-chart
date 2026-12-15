@@ -12,6 +12,9 @@
   --accent-text: #ffffff;
   --accent-soft: #efe7f8;
   --focus: #6b3fa0;
+  --aspect-hard: #b4432f;
+  --aspect-soft: #2f6db4;
+  --danger: #a3311f; /* 7.0:1 on --surface */
   color-scheme: light;
 }
 
@@ -26,6 +29,9 @@
   --accent-text: #14111c;
   --accent-soft: #2c2440;
   --focus: #c7a6f2;
+  --aspect-hard: #f08a74;
+  --aspect-soft: #7fb0f0;
+  --danger: #f4a08f; /* 8.4:1 on --surface */
   color-scheme: dark;
 }
 
@@ -39,6 +45,7 @@
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
 }

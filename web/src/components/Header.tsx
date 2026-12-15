@@ -4,9 +4,10 @@ import { SITE } from "@/lib/site";
 
 import { ThemeToggle } from "./ThemeToggle";
 
-// "About" is in the footer too, so it drops out of the header on narrow phones.
+// "How we calculate" and "About" are in the footer too, so they drop out of the header on narrow phones.
 const NAV = [
-  { href: "/how-we-calculate", label: "How we calculate", className: "" },
+  { href: "/birth-chart", label: "Birth chart", className: "" },
+  { href: "/how-we-calculate", label: "How we calculate", className: "hidden sm:block" },
   { href: "/about", label: "About", className: "hidden sm:block" },
 ];
 
