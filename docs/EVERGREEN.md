@@ -29,8 +29,8 @@ Entry format (body: blank lines between paragraphs, `## ` for subheadings, `- ` 
 
 ## Notes
 
-- `/events/*` lists its slugs from the almanac at build time, so a production build needs the engine's
-  `/api/almanac` and stops without it (merge and deploy the engine change first). Preview builds log the error
-  and skip the event pages instead.
+- `/events/*` lists its slugs from the almanac at build time. If the engine can't serve it then (the engine and
+  site deploy together, and Vercel Hobby builds one at a time), the build logs it and the event pages render on
+  their first visit instead. Nothing is published either way until its text is approved.
 - With Cache Components, an unknown slug (for example `/signs/nope`) streams the not-found page with status 200
   and `noindex`, as Next.js documents; known but unapproved slugs return a real 404.

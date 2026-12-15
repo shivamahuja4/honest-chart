@@ -5,15 +5,14 @@ import { SIGNS } from "@/lib/chart";
 import { type SkyEvent, formatDegree, formatEt, getAlmanac, getTexts, ord, skyEvents, solarHouse } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
 
-// Needs the engine almanac at build time. A production build stops if it can't be reached, rather than dropping
-// pages. A preview build may run against a production engine that doesn't serve the almanac yet (an engine change
-// still in review), so it logs the error and builds one placeholder that answers 404.
+// Event slugs come from the engine almanac at build time. If the engine can't serve it then (for example when
+// the engine and the site deploy together and the site builds first), the build logs it and prerenders one
+// placeholder (a 404). Real event pages then render on their first visit, from the same cached almanac.
 export async function generateStaticParams() {
   try {
     return skyEvents(await getAlmanac()).map((e) => ({ event: e.slug }));
   } catch (e) {
-    if (process.env.VERCEL_ENV === "production") throw e;
-    console.error("Almanac unavailable at build: event pages not prerendered", e);
+    console.error("Almanac unavailable at build: event pages will render on first visit", e);
     return [{ event: "unavailable" }];
   }
 }
