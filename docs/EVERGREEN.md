@@ -29,7 +29,8 @@ Entry format (body: blank lines between paragraphs, `## ` for subheadings, `- ` 
 
 ## Notes
 
-- `/events/*` lists its slugs from the almanac at build time, so the web build needs the engine's `/api/almanac`
-  (merge and deploy the engine change first).
+- `/events/*` lists its slugs from the almanac at build time, so a production build needs the engine's
+  `/api/almanac` and stops without it (merge and deploy the engine change first). Preview builds log the error
+  and skip the event pages instead.
 - With Cache Components, an unknown slug (for example `/signs/nope`) streams the not-found page with status 200
   and `noindex`, as Next.js documents; known but unapproved slugs return a real 404.

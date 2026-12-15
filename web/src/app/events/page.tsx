@@ -7,8 +7,9 @@ import { pageMeta } from "@/lib/meta";
 export const metadata = pageMeta("/events", "Full Moons, eclipses and Mercury retrograde, 2026 to 2028", "Exact dates and times of every full Moon, eclipse and Mercury retrograde from 2026 to 2028, and what each means for your sign.");
 
 export default async function EventsHub() {
-  const [texts, almanac] = await Promise.all([getTexts("events"), getAlmanac()]);
-  const events = skyEvents(almanac).filter((e) => texts[e.slug]);
+  const texts = await getTexts("events");
+  if (!Object.keys(texts).length) notFound();
+  const events = skyEvents(await getAlmanac()).filter((e) => texts[e.slug]);
   if (!events.length) notFound();
   const years = ["2026", "2027", "2028"];
   return (
