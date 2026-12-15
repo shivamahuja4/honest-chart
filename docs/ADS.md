@@ -1,8 +1,10 @@
 # Ads: placement rules
 
 Ads are off until an ad network approves the site (plan: Journey by Mediavine, then Raptive). The slots
-already exist in the layout as `<AdSlot>` (`web/src/components/AdSlot.tsx`) and render nothing until
-`NEXT_PUBLIC_ADS_ENABLED=true`.
+already exist in the layout as `<AdSlot>` (`web/src/components/AdSlot.tsx`). One switch controls them all:
+with `NEXT_PUBLIC_ADS_ENABLED` unset (the default) they render nothing and take no space, including the
+desktop sidebar column. Setting it to `true` brings back every slot at its fixed reserved height, so turning
+ads on never makes the layout jump.
 
 ## Rules
 

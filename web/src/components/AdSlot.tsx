@@ -10,8 +10,11 @@ const HEIGHTS = {
 
 export type AdPlacement = keyof typeof HEIGHTS;
 
+// The one switch for all ads. Off by default: slots render nothing and take no space.
+export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
+
 export function AdSlot({ placement, id }: { placement: AdPlacement; id: string }) {
-  if (process.env.NEXT_PUBLIC_ADS_ENABLED !== "true") return null;
+  if (!ADS_ENABLED) return null;
   const desktopOnly = placement === "sidebar" ? "hidden lg:block lg:sticky lg:top-24" : "";
   return (
     <aside
