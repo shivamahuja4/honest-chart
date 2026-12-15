@@ -8,7 +8,7 @@ The strategy and build plan live in the Claude Doc "Honest Chart: ad-funded grow
 | Week | Work | Status |
 |---|---|---|
 | 1 | Repo, CLAUDE.md, licence, CI; Western engine (tropical, Placidus and Whole Sign, True Node, Chiron, Lilith, unknown birth time, daylight saving); NASA DE421 cross-check | Done (PR #1) |
-| 1 | Astro.com comparison for 20+ reference births, including house cusps | Open: Astro.com needs a signed-in account to show houses and Astro-Seek refuses automated browsers. Deferred by Shivam on 15 Dec 2026; revisit before launch |
+| 1 | Astro.com comparison for 20+ reference births, including house cusps | Done 15 Dec 2026: 20 births, every house cusp and UT time matches Astro.com (PR #5, `engine/tests/test_astrocom_cusps.py`) |
 | 2 | Site shell: Next.js, design tokens, light and dark themes, reserved ad slots, trust pages, "How we calculate", analytics, Search Console, Bing, sitemap index | Done (PR #2) |
 | 3 | Birth chart, Big Three, unknown-time flow, share cards, city search; first deploy on Vercel (vercel.app, not indexed) | Done (PR #3) |
 | 4 | Horoscope pipeline: transit facts per sign, snippet library, 7-day generation, review page, 48 sign pages, today's sky, daily rebuild | In progress: daily sky facts, today's sky page, daily rebuild, 24 daily sign pages (today and tomorrow) and the fact checker in review; weekly drafting run, weekly and monthly pages next |
