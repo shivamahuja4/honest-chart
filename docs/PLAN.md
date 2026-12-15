@@ -26,5 +26,5 @@ Python function) and `honest-chart` (root `web/`, Next.js). The site proxies `/a
 Domain launch checklist: register the domain, add it to the `honest-chart` project, set `NEXT_PUBLIC_SITE_URL`
 and `NEXT_PUBLIC_ALLOW_INDEXING=true`, verify Search Console and Bing, submit `/sitemap.xml`.
 
-Open before launch: rate-limit the chart API (Vercel Firewall rule or in-app), legal
+Open before launch: rate-limit the chart API (Vercel Firewall rule or in-app), Astro.com cusp check, legal
 review of Privacy and Terms.
