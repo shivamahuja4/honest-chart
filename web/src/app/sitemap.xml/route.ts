@@ -1,9 +1,14 @@
+import { EVERGREEN_SITEMAPS, evergreenSitemapPages } from "@/lib/evergreen";
 import { SITEMAPS } from "@/lib/pages";
 import { sitemapIndex } from "@/lib/sitemapXml";
 
-// Sitemap index: one child sitemap per page set, each with real modified dates.
-export function GET() {
+const latest = (pages: { updated: string }[]) => pages.map((p) => p.updated).filter(Boolean).sort().at(-1)!;
+
+// Sitemap index: one child sitemap per page set, each with real modified dates. Evergreen sets appear only
+// once at least one of their texts is approved.
+export async function GET() {
+  const evergreen = await Promise.all(EVERGREEN_SITEMAPS.map(async (m) => ({ path: m.path, pages: await evergreenSitemapPages(m.sets) })));
   return sitemapIndex(
-    SITEMAPS.map((s) => ({ path: s.path, updated: s.pages.map((p) => p.updated).sort().at(-1)! })),
+    [...SITEMAPS, ...evergreen.filter((m) => m.pages.length)].map((s) => ({ path: s.path, updated: latest(s.pages) })),
   );
 }

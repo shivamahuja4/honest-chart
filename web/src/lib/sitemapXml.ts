@@ -9,7 +9,7 @@ const xml = (body: string) =>
 export const urlset = (pages: StaticPage[]) =>
   xml(
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
-      .map((p) => `  <url><loc>${absoluteUrl(p.path)}</loc><lastmod>${p.updated}</lastmod></url>`)
+      .map((p) => `  <url><loc>${absoluteUrl(p.path)}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ""}</url>`)
       .join("\n")}\n</urlset>`,
   );
 

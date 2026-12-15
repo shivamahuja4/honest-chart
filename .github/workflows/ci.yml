@@ -30,6 +30,16 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      # The daily pages are prerendered from the engine, so the build needs it running.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: engine/requirements.txt
+      - run: pip install -r requirements.txt && (uvicorn main:app --port 8000 &) && sleep 3 && curl -fsS localhost:8000/ready
+        working-directory: engine
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+        env:
+          ENGINE_URL: http://127.0.0.1:8000
