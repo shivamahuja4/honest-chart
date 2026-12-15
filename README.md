@@ -8,9 +8,18 @@ real sky, and a plain explanation of how every number is calculated.
 | Folder | What it is |
 |---|---|
 | `engine/` | The compute API: FastAPI + Swiss Ephemeris. Natal charts, Big Three, city search |
+| `web/` | The website: Next.js (App Router, TypeScript, Tailwind) |
 | `docs/` | `CALCULATIONS.md` (every convention and the evidence for it), `PLAN.md` (what is being built and in what order) |
 
-The website itself (Next.js) arrives in a later pull request.
+## Run the website
+
+```bash
+cd web
+npm install
+cp .env.example .env.local   # optional; defaults work locally
+npm run dev                  # http://localhost:3000
+npm run lint && npm run build
+```
 
 ## Run the engine
 
