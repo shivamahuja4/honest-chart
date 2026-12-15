@@ -88,5 +88,6 @@ in October), US war time in winter 1943 (UTC−4), UK 1990 British Summer Time, 
 ### Not yet checked
 
 - House cusps other than the Ascendant and Midheaven, against Astro.com, for 20 or more reference births
-  including pre-1970 US and UK births, Sydney and Auckland. Planned as the next engine pull request.
+  including pre-1970 US and UK births, Sydney and Auckland. Tried on 15 Dec 2026: Astro.com shows houses only
+  to signed-in users and Astro-Seek refuses automated browsers. Deferred; to be done before launch.
 - Chiron and Lilith against an independent source.

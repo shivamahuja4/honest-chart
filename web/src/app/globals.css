@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Design tokens. Components use only these, never raw colours, so themes stay one edit away. */
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f3eee6;
+  --text: #1f1b16;
+  --text-muted: #5c5349; /* 7.2:1 on --bg */
+  --border: #e3dbcf;
+  --accent: #6b3fa0;
+  --accent-text: #ffffff;
+  --accent-soft: #efe7f8;
+  --focus: #6b3fa0;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #14111c;
+  --surface: #1d1928;
+  --surface-2: #262133;
+  --text: #f1ecf7;
+  --text-muted: #b8aec7; /* 8.4:1 on --bg */
+  --border: #352e45;
+  --accent: #c7a6f2;
+  --accent-text: #14111c;
+  --accent-soft: #2c2440;
+  --focus: #c7a6f2;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 1rem; /* 16 px body; nothing below 12 px anywhere */
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Long-form text pages (how we calculate, legal). */
+.prose-page h1 { font-family: var(--font-heading), Georgia, serif; font-size: 2rem; line-height: 1.2; margin: 0 0 1rem; }
+.prose-page h2 { font-family: var(--font-heading), Georgia, serif; font-size: 1.375rem; margin: 2.25rem 0 0.75rem; }
+.prose-page p, .prose-page ul, .prose-page ol { margin: 0 0 1rem; }
+.prose-page ul { list-style: disc; padding-left: 1.25rem; }
+.prose-page ol { list-style: decimal; padding-left: 1.25rem; }
+.prose-page a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose-page table { width: 100%; border-collapse: collapse; margin: 0 0 1.25rem; font-size: 0.9375rem; }
+.prose-page th, .prose-page td { text-align: left; vertical-align: top; padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--border); }
+.prose-page th { color: var(--text-muted); font-weight: 600; }
+.prose-page .lead { font-size: 1.125rem; color: var(--text-muted); }

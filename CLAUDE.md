@@ -32,6 +32,16 @@ Read first: `docs/PLAN.md` (build order; the strategy doc is linked there) and `
 - Keep each PR focused, say what changed and how it was checked. CI must pass.
 - No new paid service, API or credential without Shivam's approval.
 
+## Website (`web/`)
+
+- Next.js 16 App Router, TypeScript, Tailwind 4, Cache Components on. Read `web/AGENTS.md`: this Next.js
+  version differs from older ones; check `web/node_modules/next/dist/docs/` before using an API.
+- Colours only through the tokens in `web/src/app/globals.css`; both themes must pass contrast 4.5:1.
+- Every public page: `pageMeta()` from `src/lib/meta.ts`, an entry in `src/lib/pages.ts` (drives the sitemap
+  index and modified dates), works at 375 px, text 12 px or larger.
+- Ads only through `<AdSlot>` and the rules in `docs/ADS.md`.
+- `cd web && npm run lint && npm run build` before pushing; keep Lighthouse mobile at 90+.
+
 ## Engine
 
 ```bash
