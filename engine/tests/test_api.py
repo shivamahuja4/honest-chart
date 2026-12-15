@@ -1,0 +1,57 @@
+from fastapi.testclient import TestClient
+
+from main import app
+
+client = TestClient(app)
+BODY = {"date": "1990-07-15", "time": "09:00", "timezone": "Europe/London", "latitude": 51.5074, "longitude": -0.1278}
+
+
+def test_health_and_ready():
+    assert client.get("/health").json() == {"status": "ok"}
+    r = client.get("/ready")
+    assert r.status_code == 200 and r.json() == {"ephemeris_files": True}
+
+
+def test_chart():
+    r = client.post("/api/chart", json=BODY)
+    assert r.status_code == 200
+    data = r.json()
+    assert data["settings"]["zodiac"] == "tropical"
+    assert data["moment"]["utc_offset"] == "+01:00"
+
+
+def test_big_three():
+    r = client.post("/api/big-three", json=BODY)
+    assert r.json()["big_three"] == {"sun": "Cancer", "moon": "Aries", "moon_options": None, "rising": "Virgo"}
+
+
+def test_unknown_time():
+    r = client.post("/api/big-three", json={**BODY, "time": None})
+    assert r.status_code == 200
+    assert r.json()["big_three"]["rising"] is None
+
+
+def test_ambiguous_time_returns_409_with_options():
+    body = {**BODY, "date": "1990-10-28", "time": "01:30", "timezone": "America/New_York"}
+    r = client.post("/api/chart", json=body)
+    assert r.status_code == 409
+    assert r.json()["detail"]["code"] == "ambiguous_time"
+    assert client.post("/api/chart", json={**body, "ambiguous": "later"}).status_code == 200
+
+
+def test_skipped_time_returns_422():
+    r = client.post("/api/chart", json={**BODY, "date": "1990-04-01", "time": "02:30", "timezone": "America/New_York"})
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "nonexistent_time"
+
+
+def test_bad_inputs():
+    assert client.post("/api/chart", json={**BODY, "latitude": 95}).status_code == 422
+    assert client.post("/api/chart", json={**BODY, "house_system": "regiomontanus"}).status_code == 422
+    assert client.post("/api/chart", json={**BODY, "date": "1700-01-01"}).status_code == 422
+
+
+def test_cities():
+    r = client.get("/api/cities", params={"q": "new york"})
+    first = r.json()["results"][0]
+    assert first["name"] == "New York City" and first["timezone"] == "America/New_York"
+    assert "max-age" in r.headers["cache-control"]

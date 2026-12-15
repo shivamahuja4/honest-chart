@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest
+httpx
+# Independent cross-check against NASA JPL DE421 (bundled in skyfield-data, nothing downloaded at test time)
+skyfield
+skyfield-data
