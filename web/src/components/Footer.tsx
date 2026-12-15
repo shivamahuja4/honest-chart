@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 
 const LINKS = [
+  { href: "/today", label: "Today's sky" },
   { href: "/about", label: "About" },
   { href: "/how-we-calculate", label: "How we calculate" },
   { href: "/contact", label: "Contact" },

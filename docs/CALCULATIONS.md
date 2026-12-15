@@ -92,6 +92,11 @@ Evidence (`engine/tests/test_sky.py`, against NASA JPL DE421 through Skyfield), 
 - Every ingress over 120 days crosses the sign boundary in DE421 within two minutes either side.
 - Mercury's six 2026 stations: retrograde 26 Feb, 29 Jun, 24 Oct; direct 20 Mar, 23 Jul, 13 Nov (UTC dates).
 
+Horoscope fact check (`engine/horoscope_check.py`): a drafted reading may only name aspects, ingresses,
+stations, lunar phases, houses and clock times that appear in that sign's facts for that day. Phases after
+"next", "last", "coming" or "upcoming" are allowed, since they point outside the day. Tests:
+`engine/tests/test_horoscope_check.py`.
+
 ## 7. Evidence
 
 ### NASA JPL DE421 cross-check (`engine/tests/test_crosscheck_de421.py`, in CI)

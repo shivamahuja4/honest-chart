@@ -1,5 +1,8 @@
+import { SIGNS } from "./chart";
+
 // Registry of every static page: drives the sitemap and keeps real modified dates.
 // Update `updated` when a page's content changes. Every new page set gets its own child sitemap.
+// `updated` is empty for pages rebuilt daily: their sitemap entry carries no lastmod rather than a stale one.
 export type StaticPage = { path: string; title: string; updated: string };
 
 export const STATIC_PAGES: StaticPage[] = [
@@ -13,5 +16,17 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: "/terms", title: "Terms", updated: "2026-12-15" },
 ];
 
+// Daily horoscopes: an index plus today and tomorrow for each of the 12 signs (25 URLs, fixed).
+export const HOROSCOPE_PAGES: StaticPage[] = [
+  { path: "/horoscope", title: "Daily horoscopes", updated: "2026-12-15" },
+  ...SIGNS.flatMap((s) => [
+    { path: `/horoscope/${s.toLowerCase()}`, title: `${s} horoscope today`, updated: "" },
+    { path: `/horoscope/${s.toLowerCase()}/tomorrow`, title: `${s} horoscope tomorrow`, updated: "" },
+  ]),
+];
+
 // Child sitemaps listed in the sitemap index. Add one entry per page set (signs, placements, ...).
-export const SITEMAPS = [{ path: "/sitemaps/pages.xml", pages: STATIC_PAGES }];
+export const SITEMAPS = [
+  { path: "/sitemaps/pages.xml", pages: STATIC_PAGES },
+  { path: "/sitemaps/horoscopes.xml", pages: HOROSCOPE_PAGES },
+];
