@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { SITE } from "@/lib/site";
 
+import { InstallApp } from "./InstallApp";
+
 const LINKS = [
   { href: "/today", label: "Today's sky" },
   { href: "/about", label: "About" },
@@ -31,6 +33,7 @@ export function Footer() {
           <a href="https://www.geonames.org/" className="underline">GeoNames</a> (CC BY 4.0). Our{" "}
           <a href={SITE.sourceUrl} className="underline">source code</a> is open under the AGPL-3.0.
         </p>
+        <InstallApp />
       </div>
     </footer>
   );

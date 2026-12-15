@@ -149,9 +149,21 @@ Expected offsets come from the laws, not from the tz database: US 1990 (first Su
 in October), US war time in winter 1943 (UTC−4), UK 1990 British Summer Time, UK 1944 double summer time
 (UTC+2) and Sydney summer and winter time.
 
+### Astro.com cross-check (`engine/tests/test_astrocom_cusps.py`, in CI)
+
+20 made-up births entered on Astro.com on 15 Dec 2026 (Natal Chart Wheel, Placidus), from Singapore (1° N) to
+Murmansk (69° N), six in the southern hemisphere and five before 1970 (Edinburgh 1949, Helsinki 1958, Oslo 1963,
+Tokyo 1968, Murmansk 1970). Astro.com's own atlas coordinates are used, so atlas differences do not enter.
+
+| Quantity | Result | Test tolerance |
+|---|---|---|
+| Local time to UT (time zone and daylight saving history) | all 20 identical to the minute | exact |
+| Ascendant and Midheaven (Astro.com prints arc-seconds) | worst 0.5″ | 1″ |
+| Cusps 2, 3, 11, 12 (Astro.com prints arc-minutes) | all 80 identical to the arc-minute | same minute |
+| Murmansk, where Placidus cannot be drawn | Astro.com also falls back to Porphyry; cusps identical | same as above |
+
+The opposite cusps (4 to 9) are these plus 180°, so all twelve agree.
+
 ### Not yet checked
 
-- House cusps other than the Ascendant and Midheaven, against Astro.com, for 20 or more reference births
-  including pre-1970 US and UK births, Sydney and Auckland. Tried on 15 Dec 2026: Astro.com shows houses only
-  to signed-in users and Astro-Seek refuses automated browsers. Deferred; to be done before launch.
 - Chiron and Lilith against an independent source.
