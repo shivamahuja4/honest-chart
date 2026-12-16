@@ -4,8 +4,8 @@ import { SIGNS } from "./chart";
 import { DAILY_TAG, SKY_TZ, type SkyTime, localDate } from "./sky";
 
 // Sun-sign horoscopes. Facts come from the engine (/api/sky/signs); the reviewed texts come from the private
-// content repo (shivamahuja4/honest-chart-content, horoscopes/daily/YYYY-MM-DD.json), read with a read-only
-// token. Only days marked "approved" are shown. Both are cached under the daily tag and rebuilt by the cron.
+// content repo (horoscopes/daily/YYYY-MM-DD.json), served as static JSON by its Vercel project (CONTENT_URL).
+// Only days marked "approved" are shown. Both are cached under the daily tag and rebuilt by the cron.
 
 export type SignSlug = Lowercase<(typeof SIGNS)[number]>;
 export const SIGN_SLUGS = SIGNS.map((s) => s.toLowerCase() as SignSlug);
@@ -26,7 +26,9 @@ export type DayFacts = { date: string; timezone: string; signs: Record<string, S
 export type Reading = { text: string };
 
 const ENGINE_URL = (process.env.ENGINE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-const CONTENT_REPO = "shivamahuja4/honest-chart-content";
+// Approved texts only, published as static JSON by the Vercel project built from the private content repo
+// (its build.mjs drops every draft). No token needed.
+const CONTENT_URL = (process.env.CONTENT_URL ?? "https://honest-chart-content.vercel.app").replace(/\/$/, "");
 
 export function dayOffset(offset: number): string {
   const d = new Date(`${localDate(new Date())}T12:00:00Z`);
@@ -41,13 +43,9 @@ async function engineFacts(date: string): Promise<DayFacts> {
 }
 
 async function approvedTexts(date: string): Promise<Record<string, Reading> | null> {
-  const token = process.env.CONTENT_GITHUB_TOKEN;
-  if (!token) return null;
-  const r = await fetch(`https://api.github.com/repos/${CONTENT_REPO}/contents/horoscopes/daily/${date}.json?ref=main`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw+json" },
-  });
+  const r = await fetch(`${CONTENT_URL}/horoscopes/daily/${date}.json`);
   if (r.status === 404) return null;
-  if (!r.ok) throw new Error(`Content repo answered ${r.status} for ${date}`);
+  if (!r.ok) throw new Error(`Content site answered ${r.status} for ${date}`);
   const doc = await r.json();
   return doc.status === "approved" ? doc.signs : null;
 }
