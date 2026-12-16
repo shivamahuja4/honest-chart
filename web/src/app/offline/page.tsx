@@ -12,7 +12,7 @@ export default function Offline() {
     <div className="mx-auto max-w-2xl px-4 py-20 text-center">
       <h1 className="font-display text-3xl font-semibold">You&apos;re offline</h1>
       <p className="mt-3 text-muted">
-        Honest Chart needs a connection to calculate charts and today&apos;s sky. Check your connection and try again.
+        Stars Explained needs a connection to calculate charts and today&apos;s sky. Check your connection and try again.
       </p>
       {/* A full page load on purpose: client navigation would reuse the offline shell. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

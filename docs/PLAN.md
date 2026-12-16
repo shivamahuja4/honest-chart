@@ -59,6 +59,9 @@ Two Vercel projects from this repo, both on the free tier: `honest-chart-engine`
 Python function) and `honest-chart` (root `web/`, Next.js). The site proxies `/api/engine/*` to the engine
 (`ENGINE_URL`), so the browser only talks to one origin. Production deploys from `main`.
 
+Brand and domain (decided 16 Dec 2026): **Stars Explained** at `starsexplained.com`. The repos and Vercel projects keep
+their `honest-chart` names; only the public brand changed.
+
 Domain launch checklist: register the domain, add it to the `honest-chart` project, set `NEXT_PUBLIC_SITE_URL`
 and `NEXT_PUBLIC_ALLOW_INDEXING=true`, verify Search Console and Bing, submit `/sitemap.xml`. Set `ENGINE_KEY`
 (below) first if it isn't already.

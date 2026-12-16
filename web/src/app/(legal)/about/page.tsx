@@ -5,16 +5,16 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata = pageMeta(
   "/about",
-  "About Honest Chart",
-  "Why Honest Chart exists: accurate birth charts, readings grounded in the real sky, and astrology without fear or hidden charges.",
+  "About Stars Explained",
+  "Why Stars Explained exists: accurate birth charts, readings grounded in the real sky, and astrology without fear or hidden charges.",
 );
 
 export default function About() {
   return (
     <Prose>
-      <h1>About Honest Chart</h1>
+      <h1>About Stars Explained</h1>
       <p className="lead">
-        Honest Chart is a free Western astrology site built on two ideas: get the sky right, and talk about it
+        Stars Explained is a free Western astrology site built on two ideas: get the sky right, and talk about it
         kindly.
       </p>
       <h2>What we believe</h2>

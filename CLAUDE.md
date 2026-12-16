@@ -1,6 +1,6 @@
-# Honest Chart: instructions for Claude
+# Stars Explained: instructions for Claude
 
-Honest Chart is a free, ad-funded **Western (tropical)** astrology website. Positioning: "the honest, accurate
+Stars Explained is a free, ad-funded **Western (tropical)** astrology website. Positioning: "the honest, accurate
 birth chart, explained like a friend". Owner: Shivam (GitHub `shivamahuja4`). It is a separate brand and
 codebase from AstroShaswaat (the Vedic site); never share a database, project or credentials between them.
 

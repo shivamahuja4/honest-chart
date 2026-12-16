@@ -2,7 +2,7 @@ import { Prose } from "@/components/Prose";
 import { pageMeta } from "@/lib/meta";
 import { SITE } from "@/lib/site";
 
-export const metadata = pageMeta("/privacy", "Privacy policy", "What Honest Chart collects, why, and how to have it deleted.");
+export const metadata = pageMeta("/privacy", "Privacy policy", "What Stars Explained collects, why, and how to have it deleted.");
 
 export default function Privacy() {
   return (
