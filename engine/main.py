@@ -1,4 +1,4 @@
-"""Honest Chart compute API."""
+"""Stars Explained compute API."""
 import datetime as dt
 import hmac
 import os
@@ -14,7 +14,7 @@ from cities import search_cities
 import almanac
 import sky
 
-app = FastAPI(title="Honest Chart engine", version="0.1.0")
+app = FastAPI(title="Stars Explained engine", version="0.1.0")
 
 
 class ChartRequest(BaseModel):

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Prose } from "@/components/Prose";
 import { pageMeta } from "@/lib/meta";
 
-export const metadata = pageMeta("/terms", "Terms of use", "The terms for using Honest Chart.");
+export const metadata = pageMeta("/terms", "Terms of use", "The terms for using Stars Explained.");
 
 export default function Terms() {
   return (
@@ -13,7 +13,7 @@ export default function Terms() {
 
       <h2>What the site is for</h2>
       <p>
-        Honest Chart offers astrology for self-reflection and entertainment. Nothing here is medical, psychological,
+        Stars Explained offers astrology for self-reflection and entertainment. Nothing here is medical, psychological,
         legal, financial or relationship advice, and no reading predicts what will happen to you. For decisions that
         matter, please talk to a qualified professional.
       </p>

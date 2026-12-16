@@ -2,7 +2,7 @@ import { Prose } from "@/components/Prose";
 import { pageMeta } from "@/lib/meta";
 import { SITE } from "@/lib/site";
 
-export const metadata = pageMeta("/contact", "Contact", "How to reach Honest Chart with questions, corrections or privacy requests.");
+export const metadata = pageMeta("/contact", "Contact", "How to reach Stars Explained with questions, corrections or privacy requests.");
 
 export default function Contact() {
   return (

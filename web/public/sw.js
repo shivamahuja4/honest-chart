@@ -1,4 +1,4 @@
-// Honest Chart service worker. Kept small on purpose:
+// Stars Explained service worker. Kept small on purpose:
 // - Page visits go to the network first; if the network is down, the offline page is shown.
 // - Built assets (/_next/static, /icons) are fingerprinted or fixed, so they are served from cache when present.
 // - Nothing else is cached: no API responses and no POST bodies, so birth data never lands in a cache.

@@ -1,4 +1,4 @@
-# How Honest Chart calculates
+# How Stars Explained calculates
 
 This is the source for the public "How we calculate" page. Change it in the same pull request as any change
 to `engine/chart.py` or `engine/birth_time.py`.

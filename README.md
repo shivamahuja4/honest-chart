@@ -1,4 +1,4 @@
-# Honest Chart
+# Stars Explained
 
 A free, accurate Western astrology website: birth charts, the Big Three, daily horoscopes written from the
 real sky, and a plain explanation of how every number is calculated.

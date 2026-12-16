@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 export const metadata = pageMeta(
   "/how-we-calculate",
   "How we calculate your chart",
-  "The zodiac, house system, nodes, orbs and ephemeris behind every Honest Chart reading, and how we test them against NASA data.",
+  "The zodiac, house system, nodes, orbs and ephemeris behind every Stars Explained reading, and how we test them against NASA data.",
 );
 
 // Mirrors docs/CALCULATIONS.md in the repository. Change both together.
