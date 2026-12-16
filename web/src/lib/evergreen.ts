@@ -15,7 +15,9 @@ export type EvergreenSet = "signs" | "compatibility" | "placements" | "yearly-20
 export type EvergreenText = { title: string; description: string; body: string; updated: string };
 
 const ENGINE_URL = (process.env.ENGINE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-const CONTENT_REPO = "shivamahuja4/honest-chart-content";
+// Approved texts only, published as static JSON by the Vercel project built from the private content repo
+// (its build.mjs drops every draft). No token needed.
+const CONTENT_URL = (process.env.CONTENT_URL ?? "https://honest-chart-content.vercel.app").replace(/\/$/, "");
 
 // ---------- Slugs ----------
 
@@ -107,20 +109,13 @@ export function skyEvents(a: Almanac): SkyEvent[] {
 export async function getTexts(set: EvergreenSet): Promise<Record<string, EvergreenText>> {
   "use cache";
   cacheTag(EVERGREEN_TAG);
-  const token = process.env.CONTENT_GITHUB_TOKEN;
-  if (!token) {
-    cacheLife({ stale: 300, revalidate: 31_536_000, expire: 31_536_000 });
-    return {};
-  }
   try {
-    const r = await fetch(`https://api.github.com/repos/${CONTENT_REPO}/contents/evergreen/${set}.json?ref=main`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw+json" },
-    });
+    const r = await fetch(`${CONTENT_URL}/evergreen/${set}.json`);
     if (r.status === 404) {
       cacheLife({ stale: 300, revalidate: 31_536_000, expire: 31_536_000 });
       return {};
     }
-    if (!r.ok) throw new Error(`Content repo answered ${r.status} for evergreen/${set}.json`);
+    if (!r.ok) throw new Error(`Content site answered ${r.status} for evergreen/${set}.json`);
     const doc: Record<string, EvergreenText & { status?: string }> = await r.json();
     const approved = Object.fromEntries(
       Object.entries(doc)

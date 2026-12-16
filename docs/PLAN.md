@@ -47,8 +47,7 @@ Build order:
 | Apr | "Remind me" for events; speed pass (Lighthouse mobile 90+) | Not started |
 | May to Jun | Journey, then Raptive applications | Not started |
 
-Shivam's part: register the domain; Search Console, Bing and analytics on domain day; `CONTENT_GITHUB_TOKEN` in
-Vercel; a Pinterest business account; the AdSense application; merging code PRs here.
+Shivam's part: register the domain; Search Console, Bing and analytics on domain day; a Pinterest business account; the AdSense application; merging code PRs here.
 
 ## Hosting (since week 3)
 
@@ -63,8 +62,9 @@ Horoscope texts (decided by Shivam, 15 Dec 2026): the snippet library and genera
 private repo `shivamahuja4/honest-chart-content`, never here. Claude writes, reviews, approves and merges
 all texts there (Shivam's decision, 15 Dec 2026); Shivam can still edit or revert anything. A weekly scheduled run
 (Wednesdays) writes the coming Monday to Sunday, does a separate review pass, runs the fact checker, marks the days
-approved and merges its PR; a day that fails stays a draft. The site reads that repo with a read-only token (`CONTENT_GITHUB_TOKEN`,
-Contents: read on that repo only) and shows a text only when its day file says `"status": "approved"`. Until then
+approved and merges its PR; a day that fails stays a draft. A third Vercel project, `honest-chart-content`, builds that repo on every push and serves only approved
+texts as static JSON with `noindex` (its `build.mjs` drops drafts); the site reads it from `CONTENT_URL`
+(default `https://honest-chart-content.vercel.app`), with no token, and shows a text only when its day file says `"status": "approved"`. Until then
 each sign page shows the day's real sky facts with a note that the reading is being edited. Every draft must pass
 `python engine/horoscope_check.py <file>`, which rejects any aspect, ingress, station, phase, house or time the
 engine did not find for that day and sign.
