@@ -12,7 +12,7 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: "/how-we-calculate", title: "How we calculate", updated: "2026-12-15" },
   { path: "/about", title: "About", updated: "2026-12-15" },
   { path: "/contact", title: "Contact", updated: "2026-12-15" },
-  { path: "/privacy", title: "Privacy", updated: "2026-12-15" },
+  { path: "/privacy", title: "Privacy", updated: "2026-12-16" },
   { path: "/terms", title: "Terms", updated: "2026-12-15" },
 ];
 

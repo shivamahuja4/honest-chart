@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <Prose>
       <h1>Privacy policy</h1>
-      <p className="lead">Last updated 15 December 2026.</p>
+      <p className="lead">Last updated 16 December 2026.</p>
 
       <h2>Birth details</h2>
       <p>
@@ -17,6 +17,11 @@ export default function Privacy() {
         them unless you choose to save a chart. A chart you save without an account stays on your own device.
       </p>
       <p>Links you share keep the birth details after the # sign in the address, which browsers do not send to our servers.</p>
+      <p>
+        To keep the chart tool working for everyone, our server counts how many charts each internet (IP) address
+        asks for. The count is kept only in the server&apos;s memory, for at most a day, is never written down and is
+        never linked to birth details.
+      </p>
       <p>
         If you pick your sign on the home page, we remember it in your browser&apos;s own storage on this device, so
         the home page can open on your horoscope. It is never sent to us. Choose &ldquo;Change sign&rdquo; to forget it.

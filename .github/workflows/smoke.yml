@@ -1,9 +1,12 @@
 name: smoke
-# Hourly check of the live site and engine. A failed run emails the repository owner (GitHub's default
-# notification for failed scheduled workflows), which is our uptime alert. Free: this repository is public.
+# Check of the live site and engine: hourly, and after every successful production deploy of either Vercel project.
+# A failed run emails the repository owner (GitHub's default notification for failed workflows), which is our uptime
+# alert. Free: this repository is public. GitHub runs scheduled workflows late or skips them when it is busy (on
+# 15-16 Dec 2026 only 1 of about 16 hourly runs happened), so the deploy trigger makes sure every release is checked.
 on:
   schedule:
     - cron: "17 * * * *"
+  deployment_status:
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +15,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   smoke:
+    # Vercel reports each deploy to GitHub; run only for finished production deploys, not previews.
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

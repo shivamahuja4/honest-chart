@@ -40,6 +40,7 @@ jobs:
         working-directory: engine
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build
         env:
           ENGINE_URL: http://127.0.0.1:8000
