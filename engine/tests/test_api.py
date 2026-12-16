@@ -79,3 +79,13 @@ def test_almanac_endpoint_covers_the_fixed_window():
     assert body["window"]["start"].startswith("2026-01-01") and body["window"]["end"].startswith("2029-01-01")
     assert len(body["eclipses"]) == 14
     assert {"sign_periods", "retrogrades", "lunations"} <= body.keys()
+
+
+def test_engine_key_required_when_set(monkeypatch):
+    monkeypatch.setenv("ENGINE_KEY", "s3cret")
+    for path in ("/api/chart", "/api/big-three"):
+        assert client.post(path, json=BODY).status_code == 403
+        assert client.post(path, json=BODY, headers={"x-engine-key": "wrong"}).status_code == 403
+        assert client.post(path, json=BODY, headers={"x-engine-key": "s3cret"}).status_code == 200
+    # Cached public GETs stay open: the site's pages and the city search read them.
+    assert client.get("/api/cities", params={"q": "London"}).status_code == 200

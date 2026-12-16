@@ -1,8 +1,10 @@
 """Honest Chart compute API."""
 import datetime as dt
+import hmac
+import os
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -40,6 +42,17 @@ def _chart(req: ChartRequest) -> dict:
         raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
 
 
+def require_site_key(x_engine_key: str | None = Header(None)) -> None:
+    """Chart requests must come through the website, which rate-limits them per visitor (web/src/proxy.ts).
+
+    The site sends ENGINE_KEY in the x-engine-key header; the same secret is set on both Vercel projects. With
+    ENGINE_KEY unset (local development, CI) the check is off. The smoke test reports when it is off in production.
+    """
+    expected = os.environ.get("ENGINE_KEY", "")
+    if expected and not hmac.compare_digest((x_engine_key or "").encode(), expected.encode()):
+        raise HTTPException(403, {"code": "forbidden", "message": "Chart requests go through the website."})
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -51,12 +64,12 @@ def ready():
     return JSONResponse({"ephemeris_files": ok}, status_code=200 if ok else 503)
 
 
-@app.post("/api/chart")
+@app.post("/api/chart", dependencies=[Depends(require_site_key)])
 def chart(req: ChartRequest):
     return _chart(req)
 
 
-@app.post("/api/big-three")
+@app.post("/api/big-three", dependencies=[Depends(require_site_key)])
 def big_three(req: ChartRequest):
     result = _chart(req)
     return {"big_three": C.big_three(result), "time_known": result["time_known"], "moment": result["moment"]}

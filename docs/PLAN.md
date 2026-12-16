@@ -27,21 +27,25 @@ Google, Bing with IndexNow, AI answer engines, Pinterest.
 
 Page order (each text written, reviewed and approved by Claude, about 40 pages a week):
 
-| Due | Set | Pages |
-|---|---|---|
-| 5 Jan 2027 | yearly-2027 | 12 |
-| 15 Jan | events in 2027 | about 20 |
-| 20 Jan | signs (done 15 Dec) and hubs | 12 |
-| Jan to Feb | compatibility | 78 |
-| Feb to Mar | placements | 156 |
-| Mar onward | new sets: planet in house (120), rising (12), monthly 2027 (144), Moon calendar (12) | 288 |
+| Due | Set | Pages | Approved on 16 Dec 2026 |
+|---|---|---|---|
+| 5 Jan 2027 | yearly-2027 | 12 | 12, done |
+| 15 Jan | events in 2027 | about 20 | 18 |
+| 20 Jan | signs and hubs | 12 | 12, done |
+| Jan to Feb | compatibility | 78 | 78, done |
+| Feb to Mar | placements | 156 | 0, next |
+| Mar onward | new sets: planet in house (120), rising (12), monthly 2027 (144), Moon calendar (12) | 288 | 0 |
+
+120 evergreen texts are approved, past the about 40 the AdSense application needs, so it can go in once the
+domain is live. Daily horoscopes start with the first weekly run (16 Dec 2026, writing 21 to 27 Dec); until then
+the sign pages show the day's sky facts.
 
 Build order:
 
 | Month | Build | Status |
 |---|---|---|
-| Dec | IndexNow ping in the daily cron; robots.txt naming AI crawlers; domain switch-over and indexing on (needs Shivam's domain) | IndexNow and robots in progress |
-| Jan | Remember-my-sign home; links from chart results to placement pages; Pinterest pin images (1000x1500, from engine data and approved texts); ad slots wired but off | Not started |
+| Dec | IndexNow ping in the daily cron; robots.txt naming AI crawlers; domain switch-over and indexing on (needs Shivam's domain) | IndexNow and robots done (PR #12); domain waits on Shivam |
+| Jan | Remember-my-sign home; links from chart results to placement pages; Pinterest pin images (1000x1500, from engine data and approved texts); ad slots wired but off | Remember-my-sign done (PR #12); the rest not started |
 | Feb | Email (if Shivam lifts the hold); "compare with a partner" share link (data in the URL fragment) | Not started |
 | Mar | Planet-in-house, rising and monthly 2027 sets | Not started |
 | Apr | "Remind me" for events; speed pass (Lighthouse mobile 90+) | Not started |
@@ -56,7 +60,8 @@ Python function) and `honest-chart` (root `web/`, Next.js). The site proxies `/a
 (`ENGINE_URL`), so the browser only talks to one origin. Production deploys from `main`.
 
 Domain launch checklist: register the domain, add it to the `honest-chart` project, set `NEXT_PUBLIC_SITE_URL`
-and `NEXT_PUBLIC_ALLOW_INDEXING=true`, verify Search Console and Bing, submit `/sitemap.xml`.
+and `NEXT_PUBLIC_ALLOW_INDEXING=true`, verify Search Console and Bing, submit `/sitemap.xml`. Set `ENGINE_KEY`
+(below) first if it isn't already.
 
 Horoscope texts (decided by Shivam, 15 Dec 2026): the snippet library and generated horoscopes live in the
 private repo `shivamahuja4/honest-chart-content`, never here. Claude writes, reviews, approves and merges
@@ -75,5 +80,16 @@ Daily rebuild: `/today` and the sign pages are cached under the `daily` tag. Ver
 Labels on AI-assisted text say it was written with AI help and checked against our own calculations; they never
 claim that a person edited it.
 
-Open before launch: rate-limit the chart API (Vercel Firewall rule or in-app), legal
-review of Privacy and Terms.
+Chart API rate limit (since 16 Dec 2026): `web/src/proxy.ts` allows each visitor 20 chart requests a minute and
+300 a day (counted in the server's memory, per IP, nothing else stored) and answers 429 past that. It forwards the
+request to the engine with a shared secret, `ENGINE_KEY`, and the engine refuses `/api/chart` and `/api/big-three`
+without it, so the limit can't be skipped by calling the engine directly. **Shivam: set the same random
+`ENGINE_KEY` on both Vercel projects (`honest-chart` and `honest-chart-engine`, Production) and redeploy both.**
+Until then the engine stays open and the smoke test shows a warning. A Vercel Firewall rate-limit rule can be
+added on top later if the plan includes it.
+
+Uptime: the smoke test runs hourly and after every production deploy. GitHub runs scheduled workflows late or
+skips them (1 of about 16 hourly runs happened on 15-16 Dec 2026), so a free external monitor on `/ready` and `/`
+would be a better alarm; that needs Shivam's approval (new service).
+
+Open before launch: legal review of Privacy and Terms (Shivam).

@@ -1,4 +1,4 @@
-// Smoke test against the live site. Runs hourly from .github/workflows/smoke.yml and on demand:
+// Smoke test against the live site. Runs hourly, after each production deploy (.github/workflows/smoke.yml) and on demand:
 //   SITE_URL=https://honest-chart.vercel.app ENGINE_URL=https://honest-chart-engine.vercel.app node scripts/smoke.mjs
 // Uses a made-up birth (London, 15 July 1990, 9:00) whose Big Three Astro.com also gives:
 // Sun in Cancer, Moon in Aries, Virgo rising. A failure exits 1, which fails the workflow and emails the repo owner.
@@ -36,6 +36,16 @@ const api = await status(`${SITE}/api/engine/big-three`, {
   body: JSON.stringify({ date: "1990-07-15", time: "09:00", timezone: "Europe/London", latitude: 51.5, longitude: -0.1667 }),
 });
 check(api.code === 200 && /Cancer/.test(api.body) && /Aries/.test(api.body) && /Virgo/.test(api.body), "big-three API gives Cancer Sun, Aries Moon, Virgo rising");
+
+// The engine must refuse chart requests that skip the site (and so its rate limit). Until ENGINE_KEY is set on both
+// Vercel projects it answers them; that is reported as a warning on the run, not a failure, so outages stay visible.
+const direct = await status(`${ENGINE}/api/big-three`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ date: "1990-07-15", time: "09:00", timezone: "Europe/London", latitude: 51.5, longitude: -0.1667 }),
+});
+if (direct.code === 403) check(true, "engine refuses chart requests that skip the site");
+else console.log(`::warning::The engine answered a direct chart request (${direct.code}): set ENGINE_KEY on both Vercel projects`);
 
 // The real form in a phone-sized browser: city search, submit, Big Three on screen, no sideways scroll.
 const browser = await chromium.launch();
