@@ -1,4 +1,5 @@
 import { SIGNS } from "./chart";
+import { CALCULATORS, MOON_MONTHS, RETRO_PLANETS } from "./toolsData";
 
 // Registry of every static page: drives the sitemap and keeps real modified dates.
 // Update `updated` when a page's content changes. Every new page set gets its own child sitemap.
@@ -25,10 +26,26 @@ export const HOROSCOPE_PAGES: StaticPage[] = [
   ]),
 ];
 
+// Tools: Moon phase and calendar, retrograde status, calculators, sign dates, Chinese zodiac (all fixed: 1 + 1 + 36 +
+// 1 + 8 + 1 + 14 + 1 + 1 = 64 URLs). Pages rebuilt daily carry no lastmod.
+const TOOLS_UPDATED = "2026-12-21";
+export const TOOL_PAGES: StaticPage[] = [
+  { path: "/moon", title: "Moon phase today", updated: "" },
+  { path: "/moon/calendar", title: "Moon calendar 2026 to 2028", updated: TOOLS_UPDATED },
+  ...MOON_MONTHS.map((m) => ({ path: `/moon/${m.slug}`, title: `Moon calendar ${m.slug}`, updated: TOOLS_UPDATED })),
+  { path: "/retrograde", title: "Retrograde planets now", updated: "" },
+  ...RETRO_PLANETS.map((p) => ({ path: `/retrograde/${p.toLowerCase()}`, title: `Is ${p} retrograde?`, updated: "" })),
+  { path: "/calculators", title: "Calculators", updated: TOOLS_UPDATED },
+  ...CALCULATORS.map((c) => ({ path: `/calculators/${c.slug}`, title: c.name, updated: TOOLS_UPDATED })),
+  { path: "/zodiac-sign-dates", title: "Zodiac sign dates", updated: TOOLS_UPDATED },
+  { path: "/chinese-zodiac", title: "Chinese zodiac", updated: "" },
+];
+
 // Child sitemaps listed in the sitemap index. Add one entry per page set. The evergreen sets (signs, compatibility,
 // placements, the 2027 yearly horoscopes and sky events) list only approved pages: see EVERGREEN_SITEMAPS in
 // src/lib/evergreen.ts.
 export const SITEMAPS = [
   { path: "/sitemaps/pages.xml", pages: STATIC_PAGES },
   { path: "/sitemaps/horoscopes.xml", pages: HOROSCOPE_PAGES },
+  { path: "/sitemaps/tools.xml", pages: TOOL_PAGES },
 ];

@@ -21,12 +21,17 @@ export async function getNavSections(): Promise<NavSection[]> {
       links: [
         { href: "/horoscope", label: "Daily horoscopes", hint: "Today and tomorrow for your sign" },
         { href: "/today", label: "Today's sky", hint: "Moon sign, phase and planet times" },
+        { href: "/moon", label: "Moon phase today", hint: "% lit, Moon calendar, next full Moon" },
+        { href: "/retrograde", label: "Retrograde now", hint: "Is Mercury retrograde? Every planet, live" },
       ],
     },
     {
       heading: "Tools",
       links: [
         { href: "/birth-chart", label: "Birth chart", hint: "Your Big Three and full chart, free" },
+        { href: "/calculators/rising-sign", label: "Rising sign", hint: "Your ascendant, to the arcminute" },
+        { href: "/calculators/moon-sign", label: "Moon sign", hint: "Even without a birth time" },
+        { href: "/calculators", label: "All calculators", hint: "Venus, Saturn return, life path and more" },
         ...(has(compatibility) ? [{ href: "/compatibility", label: "Compatibility", hint: "How two signs get along" }] : []),
       ],
     },
@@ -35,6 +40,8 @@ export async function getNavSections(): Promise<NavSection[]> {
       links: [
         ...(posts.length ? [{ href: "/blog", label: "Blog", hint: "Astrology, explained like a friend" }] : []),
         ...(has(signs) ? [{ href: "/signs", label: "Zodiac signs", hint: "All 12 signs and 2027 forecasts" }] : []),
+        { href: "/zodiac-sign-dates", label: "Zodiac sign dates", hint: "Exact dates, cusp days included" },
+        { href: "/chinese-zodiac", label: "Chinese zodiac", hint: "Your animal, with New Year dates" },
         ...(has(placements) ? [{ href: "/placements", label: "Placements", hint: "Your planets, sign by sign" }] : []),
         ...(has(events) ? [{ href: "/events", label: "Moons and eclipses", hint: "Full Moons, eclipses, retrogrades" }] : []),
       ],
