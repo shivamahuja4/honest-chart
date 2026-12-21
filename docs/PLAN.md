@@ -53,6 +53,26 @@ Build order:
 
 Shivam's part: register the domain; Search Console, Bing and analytics on domain day; a Pinterest business account; the AdSense application; merging code PRs here.
 
+## Growth engine (since 21 Dec 2026)
+
+Shivam's goal (21 Dec 2026): an automated machine that writes and updates content, gets it reviewed and merged
+without waiting on a person, gets it indexed fast, and learns from the numbers every week. Full write-up: Claude Doc
+"Stars Explained growth engine" (linked from the project thread).
+
+| Loop | What runs | Where | Merges itself? |
+|---|---|---|---|
+| Daily horoscopes | Weekly run (Wed) writes next Mon to Sun, review pass, fact checker | content repo | Yes |
+| Blog | Twice-weekly run (Mon, Thu): 2 new posts from `growth/TOPICS.md` + 1 refresh of an older page; separate review pass; `node build.mjs --check` | content repo | Yes |
+| Indexing | Daily cron: rebuild, then IndexNow (Bing, Yandex, Seznam, Naver) for changed URLs; sitemaps with real `lastmod` for Google | site | n/a |
+| Learning | Weekly growth review (Mon): Search Console, Bing and analytics numbers into `growth/LOG.md`, re-ranks topics, picks pages to refresh, opens code PRs for site fixes | content repo (log), this repo (PRs) | Log yes; code PRs wait for Shivam |
+
+Google has no "ping" any more (retired 2023) and its Indexing API is only for job and livestream pages, so
+Google is fed by sitemaps with true modified dates, internal links and Search Console. Code PRs here still need
+Shivam's merge (CLAUDE.md); only texts merge themselves.
+
+Baseline, 21 Dec 2026 (Search Console, about 5 days of data): 14 clicks, 1.25K impressions, average position
+45.1, 128 pages indexed. Weekly numbers go in `growth/LOG.md` in the content repo.
+
 ## Hosting (since week 3)
 
 Two Vercel projects from this repo, both on the free tier: `honest-chart-engine` (root `engine/`, FastAPI as a
