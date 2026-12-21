@@ -57,7 +57,7 @@ Shivam's part: register the domain; Search Console, Bing and analytics on domain
 
 Shivam's goal (21 Dec 2026): an automated machine that writes and updates content, gets it reviewed and merged
 without waiting on a person, gets it indexed fast, and learns from the numbers every week. Full write-up: Claude Doc
-"Stars Explained growth engine" (linked from the project thread).
+"Stars Explained growth engine" (https://claude.ai/artifact/M1u2W2TVsdYsC9M6bBb17o).
 
 | Loop | What runs | Where | Merges itself? |
 |---|---|---|---|
