@@ -15,7 +15,9 @@ const ANIMALS = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Go
 const fmt = (iso: string) => new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
 export default async function ChineseZodiac() {
-  const [years, today] = await Promise.all([getChineseYears(), getToday()]);
+  const [all, today] = await Promise.all([getChineseYears(), getToday()]);
+  if (!all) return <p className="mx-auto max-w-3xl px-4 py-10 text-lg text-muted" role="status">The Chinese zodiac table is being calculated. Please check back in a minute.</p>;
+  const years = all;
   const table = years.filter((y) => y.year >= 1924 && y.year <= 2031);
   const now = years.find((y) => y.starts <= today && y.ends >= today);
   const next = now ? years.find((y) => y.year === now.year + 1) : undefined;

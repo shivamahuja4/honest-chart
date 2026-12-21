@@ -23,6 +23,7 @@ export default async function MoonToday() {
     return <p className="mx-auto max-w-3xl px-4 py-10">The Moon pages cover 2026 to 2028.</p>;
   }
   const [cal, almanac] = await Promise.all([getMoonCalendar(y, m), getAlmanac()]);
+  if (!cal) return <p className="mx-auto max-w-3xl px-4 py-10 text-lg text-muted" role="status">These Moon phases are being calculated. Please check back in a minute.</p>;
   const day = cal.days.find((d) => d.date === today)!;
   const { next, nextNew, nextFull } = nextLunations(almanac, new Date(`${today}T05:00:00Z`).toISOString());
   const phaseToday = cal.phases.find((p) => p.local.startsWith(today));

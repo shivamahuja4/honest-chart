@@ -40,13 +40,24 @@ export type MoonDay = {
 export type MoonPhaseEvent = SkyTime & { phase: string; sign: string };
 export type MoonCalendar = { year: number; month: number; timezone: string; days: MoonDay[]; phases: MoonPhaseEvent[] };
 
-// A month's Moon never changes, so it is cached for good. Build-time callers need it to succeed.
-export async function getMoonCalendar(year: number, month: number): Promise<MoonCalendar> {
+// While the engine can't answer (the site and engine deploy together, and the site can build first against the old
+// engine), these return null with a one-minute cache, and the page says so; the real data then replaces it.
+const RETRY = { stale: 30, revalidate: 60, expire: 300 };
+
+// A month's Moon never changes, so it is cached for good once fetched.
+export async function getMoonCalendar(year: number, month: number): Promise<MoonCalendar | null> {
   "use cache";
-  cacheLife(FOREVER);
-  const r = await fetch(`${ENGINE_URL}/api/moon-calendar?year=${year}&month=${month}&tz=${encodeURIComponent(SKY_TZ)}`);
-  if (!r.ok) throw new Error(`Engine /api/moon-calendar answered ${r.status} for ${year}-${month}`);
-  return r.json();
+  try {
+    const r = await fetch(`${ENGINE_URL}/api/moon-calendar?year=${year}&month=${month}&tz=${encodeURIComponent(SKY_TZ)}`);
+    if (!r.ok) throw new Error(`Engine /api/moon-calendar answered ${r.status} for ${year}-${month}`);
+    const cal: MoonCalendar = await r.json();
+    cacheLife(FOREVER);
+    return cal;
+  } catch (e) {
+    console.error("Moon calendar unavailable", e);
+    cacheLife(RETRY);
+    return null;
+  }
 }
 
 // The next new and full Moon at or after a moment, from the almanac.
@@ -82,11 +93,18 @@ export async function getRetroStatuses(): Promise<{ today: string; asOf: string;
 
 export type ChineseYear = { year: number; starts: string; ends: string; animal: string; element: string; yin_yang: string };
 
-export async function getChineseYears(): Promise<ChineseYear[]> {
+export async function getChineseYears(): Promise<ChineseYear[] | null> {
   "use cache";
-  cacheLife(FOREVER);
-  const r = await fetch(`${ENGINE_URL}/api/chinese-years`);
-  if (!r.ok) throw new Error(`Engine /api/chinese-years answered ${r.status}`);
-  return (await r.json()).years;
+  try {
+    const r = await fetch(`${ENGINE_URL}/api/chinese-years`);
+    if (!r.ok) throw new Error(`Engine /api/chinese-years answered ${r.status}`);
+    const years: ChineseYear[] = (await r.json()).years;
+    cacheLife(FOREVER);
+    return years;
+  } catch (e) {
+    console.error("Chinese years unavailable", e);
+    cacheLife(RETRY);
+    return null;
+  }
 }
 

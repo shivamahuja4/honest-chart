@@ -29,6 +29,7 @@ export default async function MoonMonth({ params }: PageProps<"/moon/[month]">) 
   const m = moonMonthFromSlug((await params).month);
   if (!m) notFound();
   const cal = await getMoonCalendar(m.year, m.month);
+  if (!cal) return <p className="mx-auto max-w-3xl px-4 py-10 text-lg text-muted" role="status">These Moon phases are being calculated. Please check back in a minute.</p>;
   const label = monthLabel(m.year, m.month);
   const i = MOON_MONTHS.indexOf(m);
   const prev = MOON_MONTHS[i - 1];
