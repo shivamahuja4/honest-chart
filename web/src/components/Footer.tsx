@@ -6,6 +6,7 @@ import { InstallApp } from "./InstallApp";
 
 const LINKS = [
   { href: "/today", label: "Today's sky" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/how-we-calculate", label: "How we calculate" },
   { href: "/contact", label: "Contact" },

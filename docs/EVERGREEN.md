@@ -13,6 +13,17 @@ private content repo (`evergreen/<set>.json`). Code: `web/src/lib/evergreen.ts`,
 
 Plus four hubs (`/signs`, `/compatibility`, `/placements`, `/events`): 323 URLs in all, fixed in code.
 
+## Blog
+
+`/blog`, `/blog/<slug>` and `/blog/feed.xml` (RSS, 30 newest), from `blog/<slug>.json` in the content repo, published
+by its build as `blog.json`. Code: `web/src/lib/blog.ts`, `web/src/app/blog/`. Same publishing rule as the sets
+above: only approved posts exist, and the content build refuses an approved post that breaks the blog check.
+Cost guard: one URL per approved post, capped at 1,000 (`BLOG_MAX`); slugs are 2 to 12 lowercase words. Posts
+never carry dates, times or degrees in their text: `events` names `/events/<slug>` pages and the post shows their
+times from the almanac. Child sitemap `/sitemaps/blog.xml`; new and updated posts go to IndexNow with the daily
+cron. Texts here and in every set may link to other pages on the site as `[label](/path)`; outside links stay
+plain text.
+
 ## Publishing rule
 
 A page is live only when its entry in `evergreen/<set>.json` on the content repo's `main` has
