@@ -35,5 +35,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/engine/chart", "/api/engine/big-three", "/api/engine/saturn-return", "/api/engine/sun-sign", "/api/engine/chinese-zodiac"],
+  matcher: ["/api/engine/chart", "/api/engine/big-three", "/api/engine/saturn-return", "/api/engine/sun-sign", "/api/engine/chinese-zodiac",
+    "/api/engine/synastry", "/api/engine/transits"],
 };

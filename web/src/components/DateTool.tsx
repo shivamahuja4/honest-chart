@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 import { SIGN_FACTS, SIGN_GLYPHS, SIGNS } from "@/lib/chart";
+import { ShareCard } from "@/components/ShareCard";
 import { lifePath } from "@/lib/lifePath";
+import { encodeResult } from "@/lib/sharedResult";
 
 // Calculators that need only a birth date. The date goes to the engine in a POST body (never the URL) and is not
 // stored; the life path number is worked out in the browser and never leaves it.
@@ -108,6 +110,10 @@ export function DateTool({ tool, signLinks = {} }: { tool: Tool; signLinks?: Rec
             </ul>
           ) : null}
           {sun.sign_change ? <p className="mt-2 text-sm text-muted">Born in a different time zone? The <Link href="/birth-chart" className="underline">birth chart</Link> uses your birth place, so it settles a cusp birthday exactly.</p> : null}
+          {sun.certain ? (
+            <ShareCard kicker="My zodiac sign" title={sun.sign} glyph={g(sun.sign)} lines={[`${SIGN_FACTS[sun.sign].element} sign, ${SIGN_FACTS[sun.sign].modality.toLowerCase()}, ruled by ${SIGN_FACTS[sun.sign].ruler}`]}
+              fileName="my-zodiac-sign" shareText={`My zodiac sign: ${sun.sign}. Find yours, free:`} sharePath={`/calculators/sun-sign#${encodeResult("sun", sun.sign)}`} button="Share my sign" />
+          ) : null}
           <p className="mt-3 text-sm text-muted">Your Sun sign is one part of your chart. For your Moon and rising sign, try the <Link href="/birth-chart" className="underline">free birth chart</Link>.</p>
         </section>
       ) : null}
@@ -126,6 +132,9 @@ export function DateTool({ tool, signLinks = {} }: { tool: Tool; signLinks?: Rec
               charts that go by the calendar year get this wrong.
             </p>
           ) : null}
+          <ShareCard kicker="My Chinese zodiac sign" title={`${chinese.element} ${chinese.animal}`} lines={[`A ${chinese.yin_yang} ${chinese.element.toLowerCase()} year of the ${chinese.animal}, from ${longDate(chinese.chinese_year_starts)}`]}
+            fileName="my-chinese-zodiac" shareText={`My Chinese zodiac sign: ${chinese.element} ${chinese.animal}. Find yours, free:`}
+            sharePath={`/calculators/chinese-zodiac#${encodeResult("chinese", `${chinese.element} ${chinese.animal}`)}`} button="Share my animal" />
           <p className="mt-3 text-sm text-muted">New Year dates follow the Chinese calendar rules, reckoned in China Standard Time, and are checked against published observatory dates. See the <Link href="/chinese-zodiac" className="underline">Chinese zodiac years table</Link>.</p>
         </section>
       ) : null}
@@ -139,6 +148,9 @@ export function DateTool({ tool, signLinks = {} }: { tool: Tool; signLinks?: Rec
           <ol className="mt-1 list-decimal pl-5 tabular-nums">
             {path.steps.map((s, i) => <li key={i}>{s}</li>)}
           </ol>
+          <ShareCard kicker="My life path number" title={String(path.number)} lines={[[11, 22, 33].includes(path.number) ? "A master number" : "Worked out from my birth date"]}
+            fileName="my-life-path-number" shareText={`My life path number is ${path.number}. Find yours, free:`}
+            sharePath={`/calculators/life-path-number#${encodeResult("life-path", String(path.number))}`} button="Share my number" />
           <p className="mt-3 text-sm text-muted">
             We reduce the month, day and year separately, then add them, keeping 11, 22 and 33. Some numerologists add every
             digit in one line instead, which can give a different master number. Numerology is a lens for reflection, not a measurement.
