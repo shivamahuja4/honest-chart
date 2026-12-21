@@ -160,20 +160,6 @@ Evidence (`engine/tests/test_tools.py`, in CI), measured 21 Dec 2026:
 | First Saturn return of a 1990 birth | DE421 Saturn longitude at each pass equals natal | within 2″ |
 | Chinese New Year, 16 years 1900 to 2034 (including 1985, 2033, 2034) | Hong Kong Observatory and Purple Mountain Observatory published dates | all match |
 
-## 8a. Sky over a place (`engine/skyview.py`, `POST /api/sky-view`)
-
-The interactive "sky over you" view on Today's sky. Positions only, no interpretation.
-
-- Place and start time arrive in a POST body (rate-limited by the site like chart requests), never in a URL.
-- 48 hours from the start (rounded down to 20 minutes), one frame every 20 minutes (145 frames).
-- Per frame and planet (Sun to Pluto): tropical longitude of date, and topocentric altitude and azimuth.
-  Topocentric means seen from the place (the Moon shifts by up to about 1 degree). Altitude is geometric: no
-  atmospheric refraction, so a body exactly on the horizon reads 0 degrees. Azimuth is a compass bearing.
-- The ecliptic path across the sky: altitude and azimuth every 15 degrees of longitude.
-- Ascendant: the ecliptic degree rising in the east (from `swe.houses_ex`, independent of the house system).
-- Evidence: `engine/tests/test_skyview.py` compares altitude, azimuth and longitude with NASA JPL DE421 through
-  Skyfield for New York, New Delhi, Sydney and Reykjavik: agreement within 0.1 degree (the precision shown).
-
 ## 9. Evidence
 
 ### NASA JPL DE421 cross-check (`engine/tests/test_crosscheck_de421.py`, in CI)

@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
-import { SkyView } from "@/components/SkyView";
 import { SIGN_GLYPHS, SIGNS, glyph } from "@/lib/chart";
 import { pageMeta } from "@/lib/meta";
 import { absoluteUrl } from "@/lib/site";
@@ -48,15 +47,6 @@ export default async function TodayPage() {
         The real positions of the Moon and planets today, and the exact time of everything that happens, in US Eastern
         time.
       </p>
-
-      <section aria-labelledby="over-h" className="mt-8">
-        <h2 id="over-h" className="font-display text-2xl font-semibold">Look up: the sky over you</h2>
-        <p className="mt-1 mb-4 text-[0.9375rem] text-muted">
-          Where each planet really is right now, above or below your horizon. Press Play to watch the next two days
-          of rising and setting, or drag the slider.
-        </p>
-        <SkyView />
-      </section>
 
       <section aria-labelledby="moon-h" className="mt-8 rounded-2xl border border-border bg-surface p-5">
         <h2 id="moon-h" className="font-display text-xl font-semibold">The Moon</h2>

@@ -14,7 +14,6 @@ import chart as C
 from cities import search_cities
 import almanac
 import sky
-import skyview
 import tools
 
 app = FastAPI(title="Stars Explained engine", version="0.1.0")
@@ -101,27 +100,6 @@ def sun_sign(req: SunSignRequest):
     except bt.BirthTimeError as e:
         status = 409 if e.code == "ambiguous_time" else 422
         raise HTTPException(status, {"code": e.code, "message": e.message, "options": e.options})
-    except C.EphemerisMissing as e:
-        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
-
-
-class SkyViewRequest(BaseModel):
-    # The viewer's place, in a POST body like birth data, so locations stay out of access logs.
-    latitude: float = Field(..., ge=-89.9, le=89.9)
-    longitude: float = Field(..., ge=-180, le=180)
-    start: dt.datetime | None = Field(None, description="UTC start; defaults to now")
-    hours: int = Field(skyview.MAX_HOURS, ge=1, le=skyview.MAX_HOURS)
-
-
-@app.post("/api/sky-view", dependencies=[Depends(require_site_key)])
-def sky_view(req: SkyViewRequest):
-    start = req.start or dt.datetime.now(dt.timezone.utc)
-    if start.tzinfo is None:
-        start = start.replace(tzinfo=dt.timezone.utc)
-    if not (dt.datetime(1801, 1, 1, tzinfo=dt.timezone.utc) <= start <= dt.datetime(2399, 12, 1, tzinfo=dt.timezone.utc)):
-        raise HTTPException(422, {"code": "date_out_of_range", "message": "Dates from 1801 to 2399 are supported."})
-    try:
-        return skyview.sky_view(req.latitude, req.longitude, start, req.hours)
     except C.EphemerisMissing as e:
         raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
 
