@@ -149,6 +149,22 @@ The single-purpose calculators and the Moon pages. Conventions:
 - **Life path number** (web only, in the browser): month, day and year each reduced to one digit, keeping 11, 22
   and 33, then added and reduced again. Numerology has no physical calculation behind it; the site shows the working.
 
+- **Synastry** (`POST /api/synastry`, two sets of birth data in the body, `engine/relations.py`): aspects from each
+  of person A's points to each of person B's, using the same points, aspects and orbs as the natal chart (8° when
+  either point is the Sun or Moon, 6° otherwise; Ascendant and Midheaven only when that person's time is known; no
+  angle-to-angle aspects). House overlays put each of one person's points in the other's houses (house system of
+  the other person's chart), only when the other person's birth time is known. No compatibility score.
+- **Personal transits** (`POST /api/transits`, birth data, a date and the visitor's time zone in the body): for that
+  local day, every exact moment a transiting planet (Sun, Moon, Mercury to Pluto) makes a major aspect to a
+  natal point, found by bisecting transit − natal ± aspect angle from hourly steps to the second; "in effect"
+  transits are those within 1° at local noon, Moon excluded (it moves too fast), marked applying or separating;
+  each planet's natal house and the Moon's house at the start and end of the day.
+- **Birthday pages** (web only, from the almanac): the Sun's sign on each calendar date for 2026, 2027 and 2028 in
+  US Eastern time, with the exact minute when it changes sign that day. The decan uses the Sun's degree at noon
+  Eastern, interpolated between the two exact ingresses (within about 0.1°); a date within 0.5° of a decan line
+  lists both decans. Decans by triplicity (the three signs of the element, in zodiac order). Birthstones are the
+  modern list by month.
+
 Evidence (`engine/tests/test_tools.py`, in CI), measured 21 Dec 2026:
 
 | Check | Independent reference | Result |
@@ -159,6 +175,8 @@ Evidence (`engine/tests/test_tools.py`, in CI), measured 21 Dec 2026:
 | December 2026 cusp day | DE421 December solstice via Skyfield `seasons` | within 60 s |
 | First Saturn return of a 1990 birth | DE421 Saturn longitude at each pass equals natal | within 2″ |
 | Chinese New Year, 16 years 1900 to 2034 (including 1985, 2033, 2034) | Hong Kong Observatory and Purple Mountain Observatory published dates | all match |
+| Synastry aspect orbs for two test births (`test_relations.py`) | DE421 longitudes via Skyfield | within 5″ |
+| Exact transit moments on 21 Dec 2026 (`test_relations.py`) | DE421: transit − natal equals the aspect angle at each moment | Moon within 20″, others within 5″ |
 
 ## 9. Evidence
 

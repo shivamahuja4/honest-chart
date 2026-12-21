@@ -32,6 +32,7 @@ export async function getNavSections(): Promise<NavSection[]> {
         { href: "/today", label: "Today's sky", hint: "Moon sign, phase and planet times" },
         { href: "/moon", label: "Moon phase today", hint: "% lit, its sign, next full Moon" },
         { href: "/moon/calendar", label: "Moon calendar", hint: "Every phase, month by month" },
+        { href: "/transits", label: "Your transits today", hint: "Today's sky against your own chart" },
         { href: "/retrograde", label: "Retrograde now", hint: "Is Mercury retrograde? Every planet, live" },
         ...(has(events) ? [{ href: "/events", label: "Moons and eclipses", hint: "Full Moons, eclipses, 2026 to 2028" }] : []),
       ],
@@ -44,6 +45,7 @@ export async function getNavSections(): Promise<NavSection[]> {
         { href: "/calculators/big-three", label: "Big Three", hint: "Sun, Moon and rising in one go" },
         { href: "/calculators/rising-sign", label: "Rising sign", hint: "Your ascendant, to the arcminute" },
         { href: "/calculators/moon-sign", label: "Moon sign", hint: "Even without a birth time" },
+        { href: "/synastry", label: "Synastry chart", hint: "Compare two birth charts, aspect by aspect" },
         ...(has(compatibility) ? [{ href: "/compatibility", label: "Compatibility", hint: "How two signs get along" }] : []),
         { href: "/calculators/saturn-return", label: "Saturn return", hint: "Your exact dates" },
         { href: "/calculators", label: "All 14 calculators", hint: "Venus, Mars, North Node, life path and more" },
@@ -55,6 +57,7 @@ export async function getNavSections(): Promise<NavSection[]> {
       links: [
         ...(has(signs) ? [{ href: "/signs", label: "Zodiac signs", hint: "All 12 signs and 2027 forecasts" }] : []),
         { href: "/zodiac-sign-dates", label: "Zodiac sign dates", hint: "Exact dates, cusp days included" },
+        { href: "/birthday", label: "Sign by birthday", hint: "All 366 days, with cusp times" },
         ...(has(placements) ? [{ href: "/placements", label: "Placements", hint: "Your planets, sign by sign" }] : []),
         { href: "/chinese-zodiac", label: "Chinese zodiac", hint: "Your animal, with New Year dates" },
         { href: "/how-we-calculate", label: "How we calculate", hint: "Our methods, in the open" },

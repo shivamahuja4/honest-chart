@@ -1,3 +1,4 @@
+import { BIRTHDAYS } from "./birthdays";
 import { SIGNS } from "./chart";
 import { CALCULATORS, MOON_MONTHS, RETRO_PLANETS } from "./toolsData";
 
@@ -13,7 +14,7 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: "/how-we-calculate", title: "How we calculate", updated: "2026-12-15" },
   { path: "/about", title: "About", updated: "2026-12-15" },
   { path: "/contact", title: "Contact", updated: "2026-12-15" },
-  { path: "/privacy", title: "Privacy", updated: "2026-12-16" },
+  { path: "/privacy", title: "Privacy", updated: "2026-12-21" },
   { path: "/terms", title: "Terms", updated: "2026-12-15" },
 ];
 
@@ -26,8 +27,8 @@ export const HOROSCOPE_PAGES: StaticPage[] = [
   ]),
 ];
 
-// Tools: Moon phase and calendar, retrograde status, calculators, sign dates, Chinese zodiac (all fixed: 1 + 1 + 36 +
-// 1 + 8 + 1 + 14 + 1 + 1 = 64 URLs). Pages rebuilt daily carry no lastmod.
+// Tools: Moon phase and calendar, retrograde status, calculators, sign dates, Chinese zodiac, synastry, personal transits
+// (all fixed: 1 + 1 + 36 + 1 + 8 + 1 + 14 + 1 + 1 + 1 + 1 = 66 URLs). Pages rebuilt daily carry no lastmod.
 const TOOLS_UPDATED = "2026-12-21";
 export const TOOL_PAGES: StaticPage[] = [
   { path: "/moon", title: "Moon phase today", updated: "" },
@@ -39,6 +40,14 @@ export const TOOL_PAGES: StaticPage[] = [
   ...CALCULATORS.map((c) => ({ path: `/calculators/${c.slug}`, title: c.name, updated: TOOLS_UPDATED })),
   { path: "/zodiac-sign-dates", title: "Zodiac sign dates", updated: TOOLS_UPDATED },
   { path: "/chinese-zodiac", title: "Chinese zodiac", updated: "" },
+  { path: "/synastry", title: "Synastry chart", updated: TOOLS_UPDATED },
+  { path: "/transits", title: "Your transits today", updated: TOOLS_UPDATED },
+];
+
+// Birthdays: a hub plus one page per calendar day, Feb 29 included (1 + 366 = 367 URLs, fixed).
+export const BIRTHDAY_PAGES: StaticPage[] = [
+  { path: "/birthday", title: "Zodiac sign by birthday", updated: TOOLS_UPDATED },
+  ...BIRTHDAYS.map((b) => ({ path: `/birthday/${b.slug}`, title: `${b.label} zodiac sign`, updated: TOOLS_UPDATED })),
 ];
 
 // Child sitemaps listed in the sitemap index. Add one entry per page set. The evergreen sets (signs, compatibility,
@@ -48,4 +57,5 @@ export const SITEMAPS = [
   { path: "/sitemaps/pages.xml", pages: STATIC_PAGES },
   { path: "/sitemaps/horoscopes.xml", pages: HOROSCOPE_PAGES },
   { path: "/sitemaps/tools.xml", pages: TOOL_PAGES },
+  { path: "/sitemaps/birthdays.xml", pages: BIRTHDAY_PAGES },
 ];

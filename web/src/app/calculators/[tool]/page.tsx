@@ -5,6 +5,7 @@ import { BirthChartTool } from "@/components/BirthChartTool";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DateTool } from "@/components/DateTool";
 import { JsonLd } from "@/components/JsonLd";
+import { SharedResult } from "@/components/SharedResult";
 import { PLACEMENTS, getTexts, placementSlug } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
 import { SITE, absoluteUrl } from "@/lib/site";
@@ -55,6 +56,7 @@ export default async function CalculatorPage({ params }: PageProps<"/calculators
       />
       <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{c.name}</h1>
       <p className="mt-3 max-w-2xl text-lg text-muted">{c.lead}</p>
+      <SharedResult />
       <div className="mt-8">
         {c.kind.type === "chart" ? (
           <BirthChartTool links={links} focus={c.kind.focus} sharePath={`/calculators/${c.slug}`}

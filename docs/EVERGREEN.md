@@ -48,7 +48,7 @@ Entry format (body: blank lines between paragraphs, `## ` for subheadings, `- ` 
 
 ## Tool pages (no texts needed)
 
-Built only from engine data, so they are live without a content text. 64 URLs, all fixed in code
+Built only from engine data, so they are live without a content text. 66 URLs, all fixed in code
 (`web/src/lib/toolsData.ts`, `TOOL_PAGES` in `web/src/lib/pages.ts`, child sitemap `/sitemaps/tools.xml`):
 
 | Pages | URL | Count | Rebuilt |
@@ -59,5 +59,10 @@ Built only from engine data, so they are live without a content text. 64 URLs, a
 | Calculators hub and 14 calculators | `/calculators`, `/calculators/<tool>` | 15 | never |
 | Zodiac sign dates | `/zodiac-sign-dates` | 1 | never |
 | Chinese zodiac years | `/chinese-zodiac` | 1 | daily (current year) |
+| Synastry chart (two people) | `/synastry` | 1 | never |
+| Your transits today (personal, in the browser) | `/transits` | 1 | never |
+
+Birthday pages: `/birthday` plus one page per calendar day, Feb 29 included (`/birthday/<month>-<day>`): 367 URLs,
+fixed in `web/src/lib/birthdays.ts`, child sitemap `/sitemaps/birthdays.xml`, built once from the almanac.
 
 Birth data for the calculators travels only in POST bodies through the rate-limited proxy (`web/src/proxy.ts`).

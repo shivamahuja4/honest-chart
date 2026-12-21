@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { ShareCard } from "@/components/ShareCard";
 import { type Chart, type ChartInput, type Point, SIGN_GLYPHS, SIGNS, glyph } from "@/lib/chart";
+import { encodeResult, kindForFocus } from "@/lib/sharedResult";
 
 // The one result a calculator page is about (rising sign, Venus sign, Saturn return...), shown above the full chart.
 
@@ -11,7 +13,9 @@ const g = (sign: string) => SIGN_GLYPHS[SIGNS.indexOf(sign as (typeof SIGNS)[num
 const ord = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
 const neighbour = (sign: string, step: number) => SIGNS[(SIGNS.indexOf(sign as (typeof SIGNS)[number]) + step + 12) % 12];
 
-function Card({ label, sign, detail, children }: { label: string; sign: string; detail?: string; children?: React.ReactNode }) {
+function Card({ label, sign, detail, focus, children }: { label: string; sign: string; detail?: string; focus: string; children?: React.ReactNode }) {
+  const kind = kindForFocus(focus);
+  const path = typeof window === "undefined" ? "" : window.location.pathname;
   return (
     <section aria-labelledby="focus-h" className="rounded-2xl border border-accent bg-accent-soft p-5">
       <h2 id="focus-h" className="text-[0.9375rem] font-medium text-muted">{label}</h2>
@@ -20,6 +24,10 @@ function Card({ label, sign, detail, children }: { label: string; sign: string; 
       </p>
       {detail ? <p className="mt-1 text-[0.9375rem] tabular-nums">{detail}</p> : null}
       {children}
+      {kind ? (
+        <ShareCard kicker={label.replace(/^Your/, "My")} title={sign} glyph={g(sign)} lines={detail ? [detail] : []} fileName={label.toLowerCase().replace(/\s+/g, "-")}
+          shareText={`${label.replace(/^Your/, "My")}: ${sign}. Find yours, free:`} sharePath={`${path}#${encodeResult(kind, sign)}`} button={`Share my ${label.replace(/^Your /, "")}`} />
+      ) : null}
     </section>
   );
 }
@@ -95,7 +103,7 @@ export function FocusResult({ chart, input, focus, links }: { chart: Chart; inpu
     const note = edgeNote(p, what);
     const link = links[`${focus === "Ascendant" ? "Rising" : "Midheaven"}|${p.sign}`];
     return (
-      <Card label={`Your ${what}`} sign={p.sign} detail={`${focus} at ${p.display}`}>
+      <Card focus={focus} label={`Your ${what}`} sign={p.sign} detail={`${focus} at ${p.display}`}>
         {note ? <p className="mt-2 text-[0.9375rem]">{note}</p> : null}
         {link ? <p className="mt-3"><Link href={link} className="text-accent underline">Read about {focus === "Ascendant" ? "rising" : "Midheaven"} in {p.sign}</Link></p> : null}
       </Card>
@@ -117,7 +125,7 @@ export function FocusResult({ chart, input, focus, links }: { chart: Chart; inpu
   const house = body.house ? `, in your ${ord(body.house)} house` : "";
   const south = focus === "North Node" ? chart.bodies.find((b) => b.name === "South Node") : null;
   return (
-    <Card label={`Your ${focus} sign`} sign={body.sign} detail={`${glyph(focus).trim()} ${focus} at ${body.display}${house}${body.retrograde && focus !== "North Node" && focus !== "Lilith" ? ", retrograde" : ""}`}>
+    <Card focus={focus} label={`Your ${focus} sign`} sign={body.sign} detail={`${glyph(focus).trim()} ${focus} at ${body.display}${house}${body.retrograde && focus !== "North Node" && focus !== "Lilith" ? ", retrograde" : ""}`}>
       {south ? <p className="mt-2 text-[0.9375rem]">Your South Node is opposite, in {south.sign} ({south.display}{south.house ? `, ${ord(south.house)} house` : ""}).</p> : null}
       {!chart.time_known ? <p className="mt-2 text-sm text-muted">Without a birth time we can&apos;t give the house. The sign is the same all day{focus === "Moon" ? "" : " unless it was changing sign that day, which is rare"}.</p> : null}
       {link ? <p className="mt-3"><Link href={link} className="text-accent underline">Read about {focus} in {body.sign}</Link></p> : null}

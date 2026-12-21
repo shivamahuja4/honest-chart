@@ -15,6 +15,7 @@ from cities import search_cities
 import almanac
 import sky
 import tools
+import relations
 
 app = FastAPI(title="Stars Explained engine", version="0.1.0")
 
@@ -81,6 +82,37 @@ def big_three(req: ChartRequest):
 def saturn_return(req: ChartRequest):
     result = _chart(req)
     return {**tools.saturn_returns(result), "moment": result["moment"], "time_known": result["time_known"]}
+
+
+class SynastryRequest(BaseModel):
+    a: ChartRequest
+    b: ChartRequest
+
+
+@app.post("/api/synastry", dependencies=[Depends(require_site_key)])
+def synastry(req: SynastryRequest):
+    ca, cb = _chart(req.a), _chart(req.b)
+    return {"a": ca, "b": cb, **relations.synastry(ca, cb)}
+
+
+class TransitsRequest(BaseModel):
+    birth: ChartRequest
+    date: dt.date = Field(..., description="The local day to look at, where the person is now")
+    timezone: str = Field(..., max_length=64, description="Where the person is now")
+
+
+@app.post("/api/transits", dependencies=[Depends(require_site_key)])
+def transits(req: TransitsRequest):
+    if not (1900 <= req.date.year <= 2100):
+        raise HTTPException(422, {"code": "date_out_of_range", "message": "Transits cover 1900 to 2100."})
+    natal = _chart(req.birth)
+    try:
+        bt._zone(req.timezone)
+        return {"natal": natal, **relations.transits(natal, req.date, req.timezone)}
+    except bt.BirthTimeError as e:
+        raise HTTPException(422, {"code": e.code, "message": e.message})
+    except C.EphemerisMissing as e:
+        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
 
 
 class SunSignRequest(BaseModel):

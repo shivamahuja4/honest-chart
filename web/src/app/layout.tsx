@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   applicationName: SITE.name,
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: SITE.name, locale: "en_US", url: "/" },
+  twitter: { card: "summary_large_image" },
   robots: INDEXABLE ? { index: true, follow: true, "max-image-preview": "large" } : { index: false, follow: false },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
