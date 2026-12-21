@@ -1,6 +1,9 @@
 import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
+import { SaveMySign } from "@/components/SaveMySign";
+import { ShareButton } from "@/components/ShareButton";
+import { SignSwitcher } from "@/components/SignSwitcher";
 import { SIGN_FACTS, SIGN_GLYPHS, SIGNS } from "@/lib/chart";
 import { type SignFacts, getHoroscopeDay } from "@/lib/horoscope";
 import { absoluteUrl } from "@/lib/site";
@@ -68,7 +71,8 @@ export async function HoroscopeView({ sign, offset }: { sign: string; offset: 0 
   const path = offset === 0 ? `/horoscope/${slug}` : `/horoscope/${slug}/tomorrow`;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <SignSwitcher current={sign} offset={offset} />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -88,7 +92,8 @@ export async function HoroscopeView({ sign, offset }: { sign: string; offset: 0 
         {SIGN_FACTS[sign].element} · {SIGN_FACTS[sign].modality} · ruled by {f.ruler}
       </p>
 
-      <nav aria-label="Day" className="mt-5 flex gap-2">
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+      <nav aria-label="Day" className="flex gap-2">
         {(
           [
             ["Today", `/horoscope/${slug}`, 0],
@@ -105,6 +110,9 @@ export async function HoroscopeView({ sign, offset }: { sign: string; offset: 0 
           </Link>
         ))}
       </nav>
+      <SaveMySign sign={sign} />
+      <ShareButton title={`${sign} horoscope for ${when}`} path={path} />
+      </div>
 
       {reading ? (
         <article className="mt-6">

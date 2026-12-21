@@ -12,6 +12,6 @@ export default async function SignsHub() {
   const guides = SIGNS.map(signSlug).filter((s) => signs[s]).map((s) => ({ href: `/signs/${s}`, label: signs[s].title }));
   const years = SIGNS.map(signSlug).filter((s) => yearly[s]).map((s) => ({ href: `/horoscope/${s}/2027`, label: yearly[s].title }));
   if (!guides.length && !years.length) notFound();
-  return <Hub title="The 12 zodiac signs" lead="What each sign is like, and when the Sun is really in it."
+  return <Hub path="/signs" title="The 12 zodiac signs" lead="What each sign is like, and when the Sun is really in it."
     groups={[{ heading: "Sign guides", links: guides }, { heading: "2027 yearly horoscopes", links: years }]} />;
 }

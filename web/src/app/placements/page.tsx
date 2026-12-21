@@ -13,5 +13,5 @@ export default async function PlacementsHub() {
     links: PLACEMENTS.filter(([b, s]) => b === body && texts[placementSlug(b, s)]).map(([b, s]) => ({ href: `/placements/${placementSlug(b, s)}`, label: texts[placementSlug(b, s)].title })),
   }));
   if (!groups.some((g) => g.links.length)) notFound();
-  return <Hub title="Planets in signs" lead="Find a placement from your birth chart." groups={groups} />;
+  return <Hub path="/placements" title="Planets in signs" lead="Find a placement from your birth chart." groups={groups} />;
 }

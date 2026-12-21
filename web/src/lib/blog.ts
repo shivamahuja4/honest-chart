@@ -63,3 +63,13 @@ export async function blogSitemapPages(): Promise<{ path: string; title: string;
   const pages = posts.map((p) => ({ path: `/blog/${p.slug}`, title: p.title, updated: p.updated }));
   return [{ path: "/blog", title: "Blog", updated: pages.map((p) => p.updated).sort().at(-1)! }, ...pages];
 }
+
+// About 220 words a minute, rounded up, never under one minute.
+export function readingMinutes(body: string): number {
+  return Math.max(1, Math.ceil(body.trim().split(/\s+/).length / 220));
+}
+
+// "Dec 21, 2026" for a YYYY-MM-DD date (a calendar date, so no time zone shift).
+export function formatPostDate(date: string): string {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+}

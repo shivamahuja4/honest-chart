@@ -1,7 +1,10 @@
 import Link from "next/link";
 
+import { CompatibilityPicker } from "@/components/CompatibilityPicker";
 import { JsonLd } from "@/components/JsonLd";
 import { MySign } from "@/components/MySign";
+import { formatPostDate, getPosts, readingMinutes } from "@/lib/blog";
+import { SIGN_GLYPHS } from "@/lib/chart";
 import { getTexts } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
 import { SITE } from "@/lib/site";
@@ -23,8 +26,24 @@ const PROMISES = [
   },
 ];
 
+const card = "group flex h-full flex-col rounded-2xl border border-border bg-surface transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md";
+
 export default async function Home() {
-  const [guides, yearly] = await Promise.all([getTexts("signs"), getTexts("yearly-2027")]);
+  const [guides, yearly, compatibility, events, posts] = await Promise.all([
+    getTexts("signs"),
+    getTexts("yearly-2027"),
+    getTexts("compatibility"),
+    getTexts("events"),
+    getPosts(),
+  ]);
+  const explore = [
+    { href: "/horoscope", icon: "☉", title: "Daily horoscope", body: "Today and tomorrow for your sign, with the real transits behind it." },
+    { href: "/birth-chart", icon: "✶", title: "Free birth chart", body: "Your Sun, Moon and rising sign, a chart wheel and every placement." },
+    { href: "/today", icon: "☾", title: "Today's sky", body: "The Moon's sign and phase, and the exact time of every planet move." },
+    ...(Object.keys(compatibility).length ? [{ href: "/compatibility", icon: "♥", title: "Compatibility", body: "How any two Sun signs tend to get along, honestly." }] : []),
+    ...(Object.keys(guides).length ? [{ href: "/signs", icon: SIGN_GLYPHS[0], title: "The 12 signs", body: "What each sign is like, and its 2027 yearly horoscope." }] : []),
+    ...(Object.keys(events).length ? [{ href: "/events", icon: "◐", title: "Moons and eclipses", body: "Full Moons, eclipses and Mercury retrograde, 2026 to 2028." }] : []),
+  ];
   return (
     <>
       <JsonLd
@@ -51,8 +70,8 @@ export default async function Home() {
           >
             Get my birth chart
           </Link>
-          <Link href="/how-we-calculate" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 font-medium hover:bg-surface-2">
-            See how we calculate
+          <Link href="/horoscope" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 font-medium hover:bg-surface-2">
+            Read today&apos;s horoscope
           </Link>
         </div>
       </section>
@@ -61,6 +80,50 @@ export default async function Home() {
           <MySign guides={Object.keys(guides)} yearly={Object.keys(yearly)} />
         </div>
       </section>
+      <section aria-labelledby="explore-h" className="mx-auto mb-12 max-w-5xl px-4">
+        <h2 id="explore-h" className="font-display text-2xl font-semibold">Explore</h2>
+        <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {explore.map((e) => (
+            <li key={e.href}>
+              <Link href={e.href} className={`${card} p-4 sm:p-5`}>
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-xl text-accent">{e.icon}</span>
+                <span className="mt-3 font-display text-lg font-semibold group-hover:text-accent">{e.title}</span>
+                <span className="mt-1 text-sm text-muted sm:text-[0.9375rem]">{e.body}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {Object.keys(compatibility).length ? (
+        <section aria-labelledby="match-h" className="mx-auto mb-12 max-w-5xl px-4">
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+            <h2 id="match-h" className="font-display text-2xl font-semibold">Check a match</h2>
+            <p className="mt-1 mb-4 text-[0.9375rem] text-muted">Pick two Sun signs to see where they click and where they rub.</p>
+            <CompatibilityPicker live={Object.keys(compatibility)} />
+          </div>
+        </section>
+      ) : null}
+      {posts.length ? (
+        <section aria-labelledby="blog-h" className="mx-auto mb-12 max-w-5xl px-4">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="blog-h" className="font-display text-2xl font-semibold">From the blog</h2>
+            <Link href="/blog" className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-accent hover:underline">
+              All posts <span aria-hidden="true" className="ml-1">→</span>
+            </Link>
+          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            {posts.slice(0, 3).map((p) => (
+              <li key={p.slug}>
+                <Link href={`/blog/${p.slug}`} className={`${card} p-5`}>
+                  <span className="text-sm text-muted">{formatPostDate(p.published)} · {readingMinutes(p.body)} min read</span>
+                  <span className="mt-1 font-display text-lg font-semibold leading-snug group-hover:text-accent">{p.title}</span>
+                  <span className="mt-1 line-clamp-3 text-[0.9375rem] text-muted">{p.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section aria-label="What makes us different" className="mx-auto grid max-w-5xl gap-4 px-4 sm:grid-cols-3">
         {PROMISES.map((p) => (
           <div key={p.title} className="rounded-2xl border border-border bg-surface p-5">

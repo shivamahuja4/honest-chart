@@ -14,6 +14,7 @@ export default async function EventsHub() {
   const years = ["2026", "2027", "2028"];
   return (
     <Hub
+      path="/events"
       title="Full Moons, eclipses and Mercury retrograde"
       lead="Every date worked out from the real sky, 2026 to 2028."
       groups={years.map((y) => ({
