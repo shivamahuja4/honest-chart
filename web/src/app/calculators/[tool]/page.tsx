@@ -2,16 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BirthChartTool } from "@/components/BirthChartTool";
+import { BirthMoonTool } from "@/components/BirthMoonTool";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { DateTool } from "@/components/DateTool";
+import { DateTool, type ResultReading } from "@/components/DateTool";
 import { JsonLd } from "@/components/JsonLd";
 import { SharedResult } from "@/components/SharedResult";
+import { SolarReturnTool } from "@/components/SolarReturnTool";
 import { PLACEMENTS, getTexts, placementSlug } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
 import { SITE, absoluteUrl } from "@/lib/site";
-import { CALCULATORS, calculatorFromSlug } from "@/lib/tools";
+import { CALCULATORS, calculatorFromSlug, getToday } from "@/lib/tools";
 
-// 14 fixed pages, one per calculator (CALCULATORS in src/lib/tools.ts).
+// 16 fixed pages, one per calculator (CALCULATORS in src/lib/tools.ts).
 export function generateStaticParams() {
   return CALCULATORS.map((c) => ({ tool: c.slug }));
 }
@@ -34,10 +36,19 @@ async function readingLinks() {
   return { links, signLinks };
 }
 
+// Approved life path and Chinese zodiac readings, shown under the matching result.
+async function resultReadings(): Promise<Record<string, ResultReading>> {
+  const [lp, cz] = await Promise.all([getTexts("life-path"), getTexts("chinese-zodiac")]);
+  return Object.fromEntries([
+    ...Object.entries(lp).map(([n, t]) => [`life-path|${n}`, { href: `/life-path-number/${n}`, title: t.title, description: t.description }]),
+    ...Object.entries(cz).map(([a, t]) => [`chinese|${a}`, { href: `/chinese-zodiac/${a}`, title: t.title, description: t.description }]),
+  ]);
+}
+
 export default async function CalculatorPage({ params }: PageProps<"/calculators/[tool]">) {
   const c = calculatorFromSlug((await params).tool);
   if (!c) notFound();
-  const { links, signLinks } = await readingLinks();
+  const [{ links, signLinks }, readings] = await Promise.all([readingLinks(), resultReadings()]);
   const others = CALCULATORS.filter((x) => x.slug !== c.slug);
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -61,8 +72,10 @@ export default async function CalculatorPage({ params }: PageProps<"/calculators
         {c.kind.type === "chart" ? (
           <BirthChartTool links={links} focus={c.kind.focus} sharePath={`/calculators/${c.slug}`}
             submitLabel={c.button} />
+        ) : c.kind.type === "custom" ? (
+          c.kind.tool === "solar-return" ? <SolarReturnTool thisYear={Number((await getToday()).slice(0, 4))} /> : <BirthMoonTool />
         ) : (
-          <DateTool tool={c.kind.tool} signLinks={signLinks} />
+          <DateTool tool={c.kind.tool} signLinks={signLinks} readings={readings} />
         )}
       </div>
       <nav aria-labelledby="more-h" className="mt-12">

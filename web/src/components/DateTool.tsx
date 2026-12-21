@@ -25,7 +25,20 @@ const clock = (hhmm: string) => {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 
-export function DateTool({ tool, signLinks = {} }: { tool: Tool; signLinks?: Record<string, string> }) {
+// An approved reading for a result ("life-path|7", "chinese|dragon"): its summary and a link to the full page.
+export type ResultReading = { href: string; title: string; description: string };
+
+function ReadingLink({ r }: { r?: ResultReading }) {
+  if (!r) return null;
+  return (
+    <div className="mt-4 rounded-xl bg-surface p-4">
+      <p className="text-[0.9375rem]">{r.description}</p>
+      <Link href={r.href} className="mt-2 inline-flex min-h-11 items-center font-medium text-accent underline">{r.title}</Link>
+    </div>
+  );
+}
+
+export function DateTool({ tool, signLinks = {}, readings = {} }: { tool: Tool; signLinks?: Record<string, string>; readings?: Record<string, ResultReading> }) {
   const ids = { date: useId(), time: useId() };
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -132,6 +145,7 @@ export function DateTool({ tool, signLinks = {} }: { tool: Tool; signLinks?: Rec
               charts that go by the calendar year get this wrong.
             </p>
           ) : null}
+          <ReadingLink r={readings[`chinese|${chinese.animal.toLowerCase()}`]} />
           <ShareCard kicker="My Chinese zodiac sign" title={`${chinese.element} ${chinese.animal}`} lines={[`A ${chinese.yin_yang} ${chinese.element.toLowerCase()} year of the ${chinese.animal}, from ${longDate(chinese.chinese_year_starts)}`]}
             fileName="my-chinese-zodiac" shareText={`My Chinese zodiac sign: ${chinese.element} ${chinese.animal}. Find yours, free:`}
             sharePath={`/calculators/chinese-zodiac#${encodeResult("chinese", `${chinese.element} ${chinese.animal}`)}`} button="Share my animal" />
@@ -148,6 +162,7 @@ export function DateTool({ tool, signLinks = {} }: { tool: Tool; signLinks?: Rec
           <ol className="mt-1 list-decimal pl-5 tabular-nums">
             {path.steps.map((s, i) => <li key={i}>{s}</li>)}
           </ol>
+          <ReadingLink r={readings[`life-path|${path.number}`]} />
           <ShareCard kicker="My life path number" title={String(path.number)} lines={[[11, 22, 33].includes(path.number) ? "A master number" : "Worked out from my birth date"]}
             fileName="my-life-path-number" shareText={`My life path number is ${path.number}. Find yours, free:`}
             sharePath={`/calculators/life-path-number#${encodeResult("life-path", String(path.number))}`} button="Share my number" />

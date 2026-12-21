@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DateTool } from "@/components/DateTool";
+import { CHINESE_ANIMALS, getTexts } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
 import { getChineseYears, getToday } from "@/lib/tools";
 
@@ -11,11 +12,10 @@ export const metadata = pageMeta(
   "Find your Chinese zodiac animal and element. Every year from 1924 to 2031 with the exact Chinese New Year date, so January and February birthdays get the right animal.",
 );
 
-const ANIMALS = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
 const fmt = (iso: string) => new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
 export default async function ChineseZodiac() {
-  const [all, today] = await Promise.all([getChineseYears(), getToday()]);
+  const [all, today, texts] = await Promise.all([getChineseYears(), getToday(), getTexts("chinese-zodiac")]);
   if (!all) return <p className="mx-auto max-w-3xl px-4 py-10 text-lg text-muted" role="status">The Chinese zodiac table is being calculated. Please check back in a minute.</p>;
   const years = all;
   const table = years.filter((y) => y.year >= 1924 && y.year <= 2031);
@@ -38,15 +38,15 @@ export default async function ChineseZodiac() {
 
       <section aria-labelledby="calc-h" className="mt-8">
         <h2 id="calc-h" className="font-display text-2xl font-semibold">Find your animal</h2>
-        <div className="mt-4"><DateTool tool="chinese-zodiac" /></div>
+        <div className="mt-4"><DateTool tool="chinese-zodiac" readings={Object.fromEntries(Object.entries(texts).map(([a, t]) => [`chinese|${a}`, { href: `/chinese-zodiac/${a}`, title: t.title, description: t.description }]))} /></div>
       </section>
 
       <section aria-labelledby="animals-h" className="mt-10">
         <h2 id="animals-h" className="font-display text-2xl font-semibold">The 12 animals and their years</h2>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {ANIMALS.map((a) => (
+          {CHINESE_ANIMALS.map((a) => (
             <li key={a} className="rounded-xl border border-border bg-surface p-3">
-              <strong>{a}</strong>: {table.filter((y) => y.animal === a).map((y) => y.year).join(", ")}
+              {texts[a.toLowerCase()] ? <Link href={`/chinese-zodiac/${a.toLowerCase()}`} className="font-semibold text-accent underline">{a}</Link> : <strong>{a}</strong>}: {table.filter((y) => y.animal === a).map((y) => y.year).join(", ")}
             </li>
           ))}
         </ul>

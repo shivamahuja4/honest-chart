@@ -213,3 +213,29 @@ def sign_facts(sky: dict) -> dict:
             "lunar_phases": [{**p, "house": solar_house(sign, p["sign"])} for p in sky["lunar_phases"]],
         }
     return out
+
+
+# ---------- Weekly and monthly facts ----------
+
+PERIOD_SKIP = {"Moon"}  # the Moon changes sign every two to three days: listed by day, not as a weekly event
+
+
+def period_sign_facts(start: date, days: int, tz_name: str) -> dict:
+    """Per Sun sign, the events of `days` local days from `start`: sign changes, exact aspects, stations and lunar
+    phases (the Moon's own sign changes and aspects left out), each with its solar house. The facts behind the
+    weekly, monthly and love horoscopes; `horoscope_check.check_period` checks texts against the same days."""
+    skies = [daily_sky(start + timedelta(days=i), tz_name) for i in range(days)]
+    first = sign_facts(skies[0])
+    merged: dict[str, dict] = {s: {"ruler": first[s]["ruler"], "ruler_position_at_start": first[s]["ruler_position"],
+                                   "in_your_sign_at_start": first[s]["in_your_sign"], "ingresses": [], "aspects": [],
+                                   "stations": [], "lunar_phases": []} for s in C.SIGNS}
+    for day in skies:
+        facts = sign_facts(day)
+        for s in C.SIGNS:
+            f, m = facts[s], merged[s]
+            m["ingresses"] += [e for e in f["ingresses"] if e["body"] not in PERIOD_SKIP]
+            m["aspects"] += [a for a in f["aspects"] if not ({a["a"], a["b"]} & PERIOD_SKIP)]
+            m["stations"] += f["stations"]
+            m["lunar_phases"] += f["lunar_phases"]
+    end = start + timedelta(days=days - 1)
+    return {"start": start.isoformat(), "end": end.isoformat(), "days": days, "timezone": tz_name, "signs": merged}

@@ -5,8 +5,8 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata = pageMeta(
   "/horoscope",
-  "Daily horoscopes for every sign",
-  "Free daily horoscopes for all 12 signs, written from the real sky with the exact time of every event.",
+  "Daily, weekly, monthly and love horoscopes for every sign",
+  "Free daily, weekly, monthly and love horoscopes for all 12 signs, written from the real sky with the exact time of every event.",
 );
 
 // Sun-sign date ranges are approximate: the Sun's entry into each sign shifts by a day between years.
@@ -31,6 +31,25 @@ export default function HoroscopeIndex() {
           </li>
         ))}
       </ul>
+      <section id="weekly" aria-labelledby="more-h" className="mt-10 scroll-mt-24">
+        <h2 id="more-h" className="font-display text-2xl font-semibold">Weekly, monthly and love horoscopes</h2>
+        <p className="mt-2 text-muted">The bigger picture: every planet changing sign, turning or meeting another this week and this month, and a love reading built on Venus, Mars and your 5th and 7th houses.</p>
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-border bg-surface">
+          <table className="w-full text-[0.9375rem]">
+            <thead><tr><th className="px-3 py-2 text-left text-muted">Sign</th><th className="px-3 py-2 text-left text-muted">This week</th><th className="px-3 py-2 text-left text-muted">This month</th><th className="px-3 py-2 text-left text-muted">Love</th></tr></thead>
+            <tbody>
+              {SIGNS.map((s, i) => (
+                <tr key={s}>
+                  <td className="border-t border-border px-3 py-2 font-semibold"><span aria-hidden="true" className="mr-1 text-accent">{SIGN_GLYPHS[i]}</span>{s}</td>
+                  <td className="border-t border-border px-3 py-2"><Link href={`/horoscope/${s.toLowerCase()}/weekly`} className="inline-flex min-h-11 items-center text-accent underline">Weekly<span className="sr-only"> {s} horoscope</span></Link></td>
+                  <td className="border-t border-border px-3 py-2"><Link href={`/horoscope/${s.toLowerCase()}/monthly`} className="inline-flex min-h-11 items-center text-accent underline">Monthly<span className="sr-only"> {s} horoscope</span></Link></td>
+                  <td className="border-t border-border px-3 py-2"><Link href={`/horoscope/${s.toLowerCase()}/love`} className="inline-flex min-h-11 items-center text-accent underline">Love<span className="sr-only"> {s} horoscope</span></Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
       <p className="mt-6 text-sm text-muted">Born on a cusp date? The <Link href="/birth-chart" className="underline">birth chart</Link> tells you your exact Sun sign.</p>
     </div>
   );

@@ -128,3 +128,25 @@ def transits(natal: dict, day: date, tz_name: str) -> dict:
                  "house_at_start": _house(moon_start, natal), "house_at_end": _house(moon_end, natal)},
         "settings": {"orb_active": TRANSIT_ORB, "aspects": "exact, major five"},
     }
+
+
+# ---------- Composite chart ----------
+
+def _midpoint(a: float, b: float) -> float:
+    """Midpoint on the shorter arc between two longitudes."""
+    d = (b - a) % 360
+    return (a + d / 2) % 360 if d <= 180 else (a + (d - 360) / 2) % 360
+
+
+def composite(a: dict, b: dict) -> dict:
+    """Midpoint composite: each point is the midpoint (shorter arc) of the two people's positions. The Ascendant
+    and Midheaven are the midpoints of theirs, shown only when both birth times are known; no houses are cast."""
+    pa, pb = _points(a), _points(b)
+    names = [n for n in pa if n in pb]
+    raw = {n: {"lon": _midpoint(pa[n]["lon"], pb[n]["lon"]), "speed": (pa[n]["speed"] + pb[n]["speed"]) / 2} for n in names}
+    points = [{"name": n, "longitude": round(raw[n]["lon"], 6), **C.sign_of(raw[n]["lon"])} for n in names]
+    aspects = [{k: v for k, v in x.items() if k != "applying"} for x in C.find_aspects(raw)]
+    return {"points": points, "aspects": aspects,
+            "moon_uncertain": not (a["time_known"] and b["time_known"]) and any(
+                c["moon_range"] and c["moon_range"]["sign_changes"] for c in (a, b)),
+            "settings": {"method": "midpoint", "orbs": "natal (8° Sun or Moon, 6° otherwise)"}}

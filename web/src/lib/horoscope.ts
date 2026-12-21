@@ -65,3 +65,61 @@ export async function getHoroscopeDay(offset: 0 | 1): Promise<{ facts: DayFacts;
     return null;
   }
 }
+
+// ---------- Weekly, monthly and love horoscopes ----------
+// Weeks run Monday to Sunday and months are calendar months, in US Eastern time. Facts come from the engine
+// (/api/sky/signs/period); texts from horoscopes/weekly/<Monday>.json and horoscopes/monthly/<YYYY-MM>.json in the
+// content repo (each weekly sign has "text" and "love"). Rebuilt by the daily cron like the daily pages.
+
+export type PeriodKind = "weekly" | "monthly";
+export type PeriodSignFacts = {
+  ruler: string;
+  ruler_position_at_start: { sign: string; house: number; retrograde: boolean };
+  in_your_sign_at_start: string[];
+  ingresses: SignFacts["ingresses"];
+  aspects: SignFacts["aspects"];
+  stations: SignFacts["stations"];
+  lunar_phases: SignFacts["lunar_phases"];
+};
+export type PeriodFacts = { start: string; end: string; days: number; timezone: string; signs: Record<string, PeriodSignFacts> };
+export type PeriodReading = { text: string; love?: string };
+
+// Monday of this week (US Eastern), as YYYY-MM-DD.
+export function weekStart(): string {
+  const today = new Date(`${localDate(new Date())}T12:00:00Z`);
+  today.setUTCDate(today.getUTCDate() - ((today.getUTCDay() + 6) % 7));
+  return today.toISOString().slice(0, 10);
+}
+
+export function periodWindow(kind: PeriodKind): { start: string; days: number; key: string } {
+  if (kind === "weekly") {
+    const start = weekStart();
+    return { start, days: 7, key: start };
+  }
+  const [y, m] = localDate(new Date()).split("-").map(Number);
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const key = `${y}-${String(m).padStart(2, "0")}`;
+  return { start: `${key}-01`, days, key };
+}
+
+export async function getHoroscopePeriod(kind: PeriodKind): Promise<{ facts: PeriodFacts; texts: Record<string, PeriodReading> | null } | null> {
+  "use cache";
+  cacheTag(DAILY_TAG);
+  const { start, days, key } = periodWindow(kind);
+  try {
+    const [fr, tr] = await Promise.all([
+      fetch(`${ENGINE_URL}/api/sky/signs/period?start=${start}&days=${days}&tz=${encodeURIComponent(SKY_TZ)}`),
+      fetch(`${CONTENT_URL}/horoscopes/${kind}/${key}.json`),
+    ]);
+    if (!fr.ok) throw new Error(`Engine /api/sky/signs/period answered ${fr.status}`);
+    if (!tr.ok && tr.status !== 404) throw new Error(`Content site answered ${tr.status} for ${kind}/${key}`);
+    const doc = tr.ok ? await tr.json() : null;
+    cacheLife({ stale: 300, revalidate: 31_536_000, expire: 31_536_000 }); // the daily cron rebuilds it
+    return { facts: await fr.json(), texts: doc?.status === "approved" ? doc.signs : null };
+  } catch (e) {
+    // A preview built against an older engine lands here: short cache, and the page says it is being calculated.
+    console.error(`Horoscope ${kind} unavailable`, e);
+    cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+    return null;
+  }
+}

@@ -5,11 +5,14 @@ that isn't in the day's facts, a house number no event falls in for that sign, o
 at. The texts themselves live in the private content repo; this checker is public code.
 
     python horoscope_check.py path/to/2026-12-16.json [more.json ...]
+
+Weekly files ({"kind": "weekly", "start": a Monday}, each sign with "text" and "love") and monthly files
+({"kind": "monthly", "month": "YYYY-MM"}) are checked against every day of their period.
 """
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 import chart as C
 import sky
@@ -53,7 +56,8 @@ def check_text(text: str, facts: dict) -> list[str]:
         if phase not in phases and not re.search(rf"(next|last|coming|upcoming|recent)\s+{phase}", low):
             problems.append(f"mentions a {phase}, but there isn't one today")
 
-    houses = {facts["moon"]["house_at_start"], facts["moon"]["house_at_end"], facts["ruler_position"]["house"]}
+    houses = set(facts["allowed_houses"]) if "allowed_houses" in facts else {
+        facts["moon"]["house_at_start"], facts["moon"]["house_at_end"], facts["ruler_position"]["house"]}
     houses |= {e["house"] for e in facts["ingresses"]} | {s["house"] for s in facts["stations"]}
     houses |= {p["house"] for p in facts["lunar_phases"]} | {h for a in facts["aspects"] for h in a["houses"]}
     for word in re.findall(r"\b(\d{1,2}(?:st|nd|rd|th))\s+house\b", text):
@@ -82,11 +86,72 @@ def check_day(doc: dict) -> dict[str, list[str]]:
     return out
 
 
+# ---------- Weekly, monthly and love horoscopes ----------
+
+def period_days(doc: dict) -> tuple[date, int]:
+    """First day and length of a weekly ({"kind": "weekly", "start"}) or monthly ({"kind": "monthly", "month"}) file."""
+    if doc.get("kind") == "weekly":
+        start = date.fromisoformat(doc["start"])
+        if start.weekday() != 0:
+            raise ValueError(f"weekly start {start} is not a Monday")
+        return start, 7
+    if doc.get("kind") == "monthly":
+        y, m = map(int, doc["month"].split("-"))
+        start = date(y, m, 1)
+        nxt = date(y + (m == 12), m % 12 + 1, 1)
+        return start, (nxt - start).days
+    raise ValueError('kind must be "weekly" or "monthly"')
+
+
+def period_facts(start: date, days: int, tz: str) -> dict:
+    """Every day's facts merged per sign (the Moon included, so a text may name any of its moves in the period)."""
+    merged: dict[str, dict] = {}
+    for i in range(days):
+        facts = sky.sign_facts(sky.daily_sky(start + timedelta(days=i), tz))
+        for sign, f in facts.items():
+            m = merged.setdefault(sign, {"aspects": [], "ingresses": [], "stations": [], "lunar_phases": [], "allowed_houses": set()})
+            for k in ("aspects", "ingresses", "stations", "lunar_phases"):
+                m[k] += f[k]
+            m["allowed_houses"] |= {f["moon"]["house_at_start"], f["moon"]["house_at_end"], f["ruler_position"]["house"]}
+            m["allowed_houses"] |= {e["house"] for k in ("ingresses", "stations", "lunar_phases") for e in f[k]}
+            m["allowed_houses"] |= {h for a in f["aspects"] for h in a["houses"]}
+    return merged
+
+
+def check_period(doc: dict) -> dict[str, list[str]]:
+    """Weekly and monthly texts (and the weekly love text): no event outside the period, and no clock times, since
+    the page lists every event with its exact time beside the text."""
+    start, days = period_days(doc)
+    facts = period_facts(start, days, doc.get("timezone", "America/New_York"))
+    out = {}
+    for sign, entry in doc["signs"].items():
+        if sign not in facts:
+            out[sign] = [f"unknown sign {sign}"]
+            continue
+        problems = []
+        for field in ("text", "love"):
+            if field not in entry:
+                if field == "text" or doc["kind"] == "weekly":
+                    problems.append(f"missing {field}")
+                continue
+            body = entry[field]
+            problems += [f"{field}: {p}" for p in check_text(body, facts[sign])]
+            if re.search(r"\b\d{1,2}:\d{2}\b|\b\d{1,2}\s?[AP]M\b", body):
+                problems.append(f"{field}: gives a clock time; the page lists the times")
+        if problems:
+            out[sign] = problems
+    return out
+
+
+def check_file(doc: dict) -> dict[str, list[str]]:
+    return check_period(doc) if doc.get("kind") in ("weekly", "monthly") else check_day(doc)
+
+
 def main(paths: list[str]) -> int:
     failed = 0
     for path in paths:
         with open(path, encoding="utf-8") as f:
-            result = check_day(json.load(f))
+            result = check_file(json.load(f))
         for sign, problems in result.items():
             for p in problems:
                 print(f"{path}: {sign}: {p}")

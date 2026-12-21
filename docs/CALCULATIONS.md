@@ -165,6 +165,25 @@ The single-purpose calculators and the Moon pages. Conventions:
   lists both decans. Decans by triplicity (the three signs of the element, in zodiac order). Birthstones are the
   modern list by month.
 
+- **Solar return** (`POST /api/solar-return`, birth data, a year 1900 to 2100 and an optional place in the body):
+  the exact moment the transiting Sun returns to the natal Sun's longitude, searched within 3 days of the birthday
+  (bisected to the second), then a chart cast for that moment with the natal settings. The place defaults to the
+  birth place; a different place needs its time zone, latitude and longitude. Rising sign and houses are shown only
+  when the birth time is known, because the return moment depends on it.
+- **Moon phase at birth** (`POST /api/birth-moon`): the Sun–Moon ecliptic elongation at birth, the phase name and
+  share lit by the Moon calendar's rules, waxing or waning, the Moon's sign, and the main phases just before and
+  after. With no birth time, noon is used and the answer is marked uncertain when the phase or sign changes that day.
+- **Composite chart** (`POST /api/composite`, two sets of birth data, `engine/relations.py`): each point is the
+  midpoint of the two people's longitudes, taken on the shorter arc (when both arcs are equal, the one starting
+  from the first person's point). Aspects between composite points use the natal orbs; "applying" is left out
+  because midpoints do not move. Ascendant, Midheaven and house cusps only when both birth times are known; the
+  Moon is marked uncertain when either time is unknown and the Moon changes sign that day.
+- **Weekly and monthly sky** (`GET /api/sky/signs/period?start&days&tz`, 7 to 31 days, `engine/sky.py`): the daily
+  sign facts merged across the period: each sign's ruler and where it is on the first day, ingresses, exact aspects,
+  stations and the main lunar phases, each with its solar house per sign. The Moon's own ingresses and aspects are
+  left out of a period (it changes sign every two and a half days); its main phases stay in. The horoscope checker
+  (`engine/horoscope_check.py`) checks weekly and monthly texts against the same facts, Moon included.
+
 Evidence (`engine/tests/test_tools.py`, in CI), measured 21 Dec 2026:
 
 | Check | Independent reference | Result |
@@ -177,6 +196,9 @@ Evidence (`engine/tests/test_tools.py`, in CI), measured 21 Dec 2026:
 | Chinese New Year, 16 years 1900 to 2034 (including 1985, 2033, 2034) | Hong Kong Observatory and Purple Mountain Observatory published dates | all match |
 | Synastry aspect orbs for two test births (`test_relations.py`) | DE421 longitudes via Skyfield | within 5″ |
 | Exact transit moments on 21 Dec 2026 (`test_relations.py`) | DE421: transit − natal equals the aspect angle at each moment | Moon within 20″, others within 5″ |
+| Solar return moments 2026 to 2028 for a test birth (`test_returns.py`) | DE421 Sun longitude at each moment equals natal | within 2″ |
+| Moon phase at birth for a test birth | Skyfield elongation and `fraction_illuminated` on DE421 | elongation within 0.01°, share lit within 1 percentage point |
+| Composite points for two test births | midpoints of DE421 longitudes | within 5″ |
 
 ## 9. Evidence
 
