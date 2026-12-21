@@ -2,6 +2,7 @@
 import datetime as dt
 import hmac
 import os
+from functools import lru_cache
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
@@ -13,6 +14,7 @@ import chart as C
 from cities import search_cities
 import almanac
 import sky
+import tools
 
 app = FastAPI(title="Stars Explained engine", version="0.1.0")
 
@@ -75,6 +77,33 @@ def big_three(req: ChartRequest):
     return {"big_three": C.big_three(result), "time_known": result["time_known"], "moment": result["moment"]}
 
 
+@app.post("/api/saturn-return", dependencies=[Depends(require_site_key)])
+def saturn_return(req: ChartRequest):
+    result = _chart(req)
+    return {**tools.saturn_returns(result), "moment": result["moment"], "time_known": result["time_known"]}
+
+
+class SunSignRequest(BaseModel):
+    # A birth date is birth data: POST body only, never the URL.
+    date: dt.date
+    time: dt.time | None = None
+    timezone: str = Field(..., max_length=64, examples=["America/New_York"])
+    ambiguous: Literal["earlier", "later"] | None = None
+
+
+@app.post("/api/sun-sign", dependencies=[Depends(require_site_key)])
+def sun_sign(req: SunSignRequest):
+    if not (1800 <= req.date.year <= 2399):
+        raise HTTPException(422, {"code": "date_out_of_range", "message": "Dates from 1800 to 2399 are supported."})
+    try:
+        return tools.sun_sign(req.date, req.time, req.timezone, req.ambiguous)
+    except bt.BirthTimeError as e:
+        status = 409 if e.code == "ambiguous_time" else 422
+        raise HTTPException(status, {"code": e.code, "message": e.message, "options": e.options})
+    except C.EphemerisMissing as e:
+        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
+
+
 @app.get("/api/cities")
 def cities(q: str = Query(..., min_length=2, max_length=80), limit: int = Query(10, ge=1, le=25)):
     return JSONResponse({"results": search_cities(q, limit)},
@@ -108,6 +137,48 @@ def daily_sky(date: dt.date, tz: str = Query("America/New_York", max_length=64))
 def daily_sign_facts(date: dt.date, tz: str = Query("America/New_York", max_length=64)):
     day = _sky_day(date, tz)
     return JSONResponse({"date": day["date"], "timezone": tz, "signs": sky.sign_facts(day)}, headers=SKY_CACHE)
+
+
+class BirthDateRequest(BaseModel):
+    date: dt.date
+
+
+@app.post("/api/chinese-zodiac", dependencies=[Depends(require_site_key)])
+def chinese_zodiac(req: BirthDateRequest):
+    if not (1901 <= req.date.year <= 2099):
+        raise HTTPException(422, {"code": "date_out_of_range", "message": "Dates from 1901 to 2099 are supported."})
+    try:
+        return tools.chinese_sign(req.date)
+    except C.EphemerisMissing as e:
+        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
+
+
+@app.get("/api/chinese-years")
+def chinese_years():
+    """Chinese New Year dates, animals and elements, 1900 to 2100: a fixed table."""
+    try:
+        return JSONResponse({"years": _chinese_years()}, headers=SKY_CACHE)
+    except C.EphemerisMissing as e:
+        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
+
+
+@lru_cache(maxsize=1)
+def _chinese_years():
+    return tools.chinese_years()
+
+
+@app.get("/api/moon-calendar")
+def moon_calendar(year: int = Query(..., ge=2026, le=2028), month: int = Query(..., ge=1, le=12),
+                  tz: str = Query("America/New_York", max_length=64)):
+    """One month of Moon phases. Years are limited to the site's fixed 2026 to 2028 window (cost guard)."""
+    try:
+        bt._zone(tz)
+    except bt.BirthTimeError as e:
+        raise HTTPException(422, {"code": e.code, "message": e.message})
+    try:
+        return JSONResponse(tools.moon_calendar(year, month, tz), headers=SKY_CACHE)
+    except C.EphemerisMissing as e:
+        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
 
 
 @app.get("/api/almanac")

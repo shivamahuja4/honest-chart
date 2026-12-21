@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CHART_LIMITS, RateLimiter } from "@/lib/rateLimit";
 
-// Runs only for the two chart endpoints (see `config.matcher`). It rate-limits each visitor, then forwards the
+// Runs only for the endpoints that take birth data (see `config.matcher`). It rate-limits each visitor, then forwards the
 // request to the engine with the shared ENGINE_KEY, which the engine requires once it is set, so nobody can
 // skip this limit by calling the engine directly. Birth data stays in the POST body and is never logged.
 // Every other /api/engine/* path (cached city search, sky facts) goes through the plain rewrite in next.config.ts.
@@ -35,5 +35,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/engine/chart", "/api/engine/big-three"],
+  matcher: ["/api/engine/chart", "/api/engine/big-three", "/api/engine/saturn-return", "/api/engine/sun-sign", "/api/engine/chinese-zodiac"],
 };

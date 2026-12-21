@@ -45,3 +45,19 @@ Entry format (body: blank lines between paragraphs, `## ` for subheadings, `- ` 
   their first visit instead. Nothing is published either way until its text is approved.
 - With Cache Components, an unknown slug (for example `/signs/nope`) streams the not-found page with status 200
   and `noindex`, as Next.js documents; known but unapproved slugs return a real 404.
+
+## Tool pages (no texts needed)
+
+Built only from engine data, so they are live without a content text. 64 URLs, all fixed in code
+(`web/src/lib/toolsData.ts`, `TOOL_PAGES` in `web/src/lib/pages.ts`, child sitemap `/sitemaps/tools.xml`):
+
+| Pages | URL | Count | Rebuilt |
+|---|---|---|---|
+| Moon phase today | `/moon` | 1 | daily |
+| Moon calendar hub and months 2026 to 2028 | `/moon/calendar`, `/moon/<month>-<year>` | 37 | never (fixed) |
+| Retrograde planets now, per planet | `/retrograde`, `/retrograde/<planet>` (Mercury to Pluto) | 9 | daily |
+| Calculators hub and 14 calculators | `/calculators`, `/calculators/<tool>` | 15 | never |
+| Zodiac sign dates | `/zodiac-sign-dates` | 1 | never |
+| Chinese zodiac years | `/chinese-zodiac` | 1 | daily (current year) |
+
+Birth data for the calculators travels only in POST bodies through the rate-limited proxy (`web/src/proxy.ts`).

@@ -125,7 +125,42 @@ Evidence (`engine/tests/test_almanac.py`, in CI), measured 15 Dec 2026:
 | Sign entries | DE421 longitude is on opposite sides of the boundary 2 min (Moon) or 20 min (others) either side | all pass | as stated |
 | Stations | DE421 longitude moves the expected way 2 days (Mercury, Venus, Mars) or 6 days (others) either side of each station | all pass | as stated |
 
-## 8. Evidence
+## 8. Tools (`engine/tools.py`)
+
+The single-purpose calculators and the Moon pages. Conventions:
+
+- **Moon calendar** (`GET /api/moon-calendar?year&month&tz`, years 2026 to 2028 only): for each local day, the
+  phase name, the share of the disc lit and the Moon's sign at local noon, and the exact time the Moon changes sign.
+  The share lit is (1 − cos elongation) / 2 from the Sun–Moon ecliptic elongation; it ignores the Moon's latitude,
+  so it can differ from the true illuminated fraction by up to about 1 percentage point. Phase names as in the daily
+  sky. Main phases (new, first quarter, full, last quarter) at the exact second.
+- **Sun sign** (`POST /api/sun-sign`, birth date in the body): the Sun's sign at the birth time, or at local noon
+  when the time is unknown; when the Sun changes sign during that local day, the exact local time it does, and the
+  answer is marked uncertain until a time is given.
+- **Saturn return** (`POST /api/saturn-return`, birth data in the body): every exact crossing of transiting Saturn
+  over the natal Saturn longitude, searched 26 to 33, 55 to 62 and 85 to 92 years after birth (2-day steps,
+  bisected to the second; Saturn moves at most about 0.13° a day, so one crossing per step).
+- **Chinese zodiac** (`POST /api/chinese-zodiac`, `GET /api/chinese-years` 1900 to 2100): the modern Chinese
+  calendar rules, reckoned in China Standard Time (UTC+8): months begin on the Beijing calendar day of a new Moon;
+  the month containing the December solstice is month 11; when 13 months fall between two month-11s, the first
+  month without a principal term (Sun at a multiple of 30°) is a leap month; New Year is the start of month 1.
+  Animal and element from the year's stem and branch ((year − 4) mod 10 and mod 12). A birth date is compared with
+  New Year by its local calendar date.
+- **Life path number** (web only, in the browser): month, day and year each reduced to one digit, keeping 11, 22
+  and 33, then added and reduced again. Numerology has no physical calculation behind it; the site shows the working.
+
+Evidence (`engine/tests/test_tools.py`, in CI), measured 21 Dec 2026:
+
+| Check | Independent reference | Result |
+|---|---|---|
+| Every main Moon phase in the 36 monthly calendars (2026 to 2028) | DE421 via Skyfield `moon_phases` | all phases match, worst difference under 10 s |
+| Share lit at noon, every day of March 2027 | Skyfield `fraction_illuminated` on DE421 | within 1 percentage point |
+| Moon sign at noon and sign-change times, March and July 2027 | DE421 longitude 2 min either side of each change | all pass |
+| December 2026 cusp day | DE421 December solstice via Skyfield `seasons` | within 60 s |
+| First Saturn return of a 1990 birth | DE421 Saturn longitude at each pass equals natal | within 2″ |
+| Chinese New Year, 16 years 1900 to 2034 (including 1985, 2033, 2034) | Hong Kong Observatory and Purple Mountain Observatory published dates | all match |
+
+## 9. Evidence
 
 ### NASA JPL DE421 cross-check (`engine/tests/test_crosscheck_de421.py`, in CI)
 

@@ -73,6 +73,18 @@ Shivam's merge (CLAUDE.md); only texts merge themselves.
 Baseline, 21 Dec 2026 (Search Console, about 5 days of data): 14 clicks, 1.25K impressions, average position
 45.1, 128 pages indexed. Weekly numbers go in `growth/LOG.md` in the content repo.
 
+## Competitor gap build (since 21 Dec 2026)
+
+Research: Claude Doc "Competitor features and traffic gaps" (https://claude.ai/artifact/VYTSe23za6QvjwWSGySJNH),
+from Serpstat top pages of 8 competitors and DataForSEO US search volumes. Shivam decided (21 Dec 2026) to add
+numerology (life path) and the Chinese zodiac, and not angel numbers or tarot.
+
+| Step | Work | Status |
+|---|---|---|
+| 1 | Moon phase today and Moon calendar; live retrograde pages; 14 calculators; zodiac sign dates; Chinese zodiac years | This PR |
+| 2 | Synastry and composite charts; personal transits; solar return; Moon phase you were born under | Not started |
+| 3 | Texts: placements (156), weekly and monthly horoscopes, life path numbers, Chinese animals | Content runs |
+
 ## Hosting (since week 3)
 
 Two Vercel projects from this repo, both on the free tier: `honest-chart-engine` (root `engine/`, FastAPI as a

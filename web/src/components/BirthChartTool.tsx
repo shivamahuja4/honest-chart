@@ -7,6 +7,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { BigThreeCard } from "@/components/BigThreeCard";
 import { ChartTables } from "@/components/ChartTables";
 import { ChartWheel } from "@/components/ChartWheel";
+import { FocusResult } from "@/components/FocusResult";
 import { saveMySign, useMySign } from "@/lib/mySign";
 import {
   type Chart,
@@ -28,7 +29,14 @@ const cityLabel = (c: City) => [c.name, c.admin1 && !/^\d+$/.test(c.admin1) ? c.
 
 type Shared = { sun: string; moon: string | null; rising: string | null };
 
-export function BirthChartTool({ links = {} }: { links?: Record<string, string> }) {
+// `focus` turns the tool into a single calculator (rising sign, Venus sign, Saturn return...): that result is shown
+// first, above the Big Three and the full chart. `sharePath` is the page a copied chart link opens.
+export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my chart", sharePath = "/birth-chart" }: {
+  links?: Record<string, string>;
+  focus?: string;
+  submitLabel?: string;
+  sharePath?: string;
+}) {
   const ids = { date: useId(), time: useId(), city: useId(), list: useId() };
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -151,7 +159,7 @@ export function BirthChartTool({ links = {} }: { links?: Record<string, string> 
 
   async function copyChartLink() {
     if (!lastInput) return;
-    const url = `${window.location.origin}/birth-chart#${encodeChartFragment(lastInput, query)}`;
+    const url = `${window.location.origin}${sharePath}#${encodeChartFragment(lastInput, query)}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -272,7 +280,7 @@ export function BirthChartTool({ links = {} }: { links?: Record<string, string> 
         </details>
         <div className="sm:col-span-2">
           <button type="submit" disabled={busy} className="min-h-11 rounded-full bg-accent px-6 font-medium text-accent-text hover:opacity-90 disabled:opacity-60">
-            {busy ? "Calculating…" : "Calculate my chart"}
+            {busy ? "Calculating…" : submitLabel}
           </button>
           <p className="mt-2 text-sm text-muted">
             Your details are used to calculate the chart and are not stored. <Link href="/privacy" className="underline">Privacy</Link>
@@ -305,6 +313,7 @@ export function BirthChartTool({ links = {} }: { links?: Record<string, string> 
 
       {chart && b3 ? (
         <div ref={resultRef} tabIndex={-1} className="grid gap-8 outline-none">
+          {focus && lastInput ? <FocusResult chart={chart} input={lastInput} focus={focus} links={links} /> : null}
           <section aria-labelledby="big3-h">
             <h2 id="big3-h" className="font-display text-2xl font-semibold">Your Big Three</h2>
             {!chart.time_known ? (
