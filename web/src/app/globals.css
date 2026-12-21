@@ -15,6 +15,14 @@
   --aspect-hard: #b4432f;
   --aspect-soft: #2f6db4;
   --danger: #a3311f; /* 7.0:1 on --surface */
+  /* Sky view (SkyView.tsx): labels never sit on the sky colours, only on --surface or --ground. */
+  --sky-day: #cfe2f3;
+  --sky-twilight: #b9b0dc;
+  --sky-night: #1b2147;
+  --sky-grid: #8d9bbd;
+  --ground: #e9e1d4;
+  --ecliptic: #b07d12;
+  --sun: #d99a00;
   color-scheme: light;
 }
 
@@ -32,6 +40,13 @@
   --aspect-hard: #f08a74;
   --aspect-soft: #7fb0f0;
   --danger: #f4a08f; /* 8.4:1 on --surface */
+  --sky-day: #2d4a72;
+  --sky-twilight: #2e2756;
+  --sky-night: #0b0e22;
+  --sky-grid: #4a5577;
+  --ground: #211b2c;
+  --ecliptic: #e2b54e;
+  --sun: #f2c14e;
   color-scheme: dark;
 }
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { CompatibilityPicker } from "@/components/CompatibilityPicker";
 import { JsonLd } from "@/components/JsonLd";
+import { SkyView } from "@/components/SkyView";
 import { MySign } from "@/components/MySign";
 import { formatPostDate, getPosts, readingMinutes } from "@/lib/blog";
 import { SIGN_GLYPHS } from "@/lib/chart";
@@ -84,7 +85,7 @@ export default async function Home() {
         </div>
       </section>
       <section aria-labelledby="explore-h" className="mx-auto mb-12 max-w-5xl px-4">
-        <h2 id="explore-h" className="font-display text-2xl font-semibold">Explore</h2>
+        <h2 id="explore-h" className="font-display text-2xl font-semibold">Where would you like to begin?</h2>
         <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {explore.map((e) => (
             <li key={e.href}>
@@ -96,6 +97,20 @@ export default async function Home() {
             </li>
           ))}
         </ul>
+      </section>
+      <section aria-labelledby="sky-h" className="mx-auto mb-12 max-w-5xl px-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="sky-h" className="font-display text-2xl font-semibold">Look up. This is your sky.</h2>
+            <p className="mt-1 text-[0.9375rem] text-muted">The real planets over your city right now. Press Play to watch them rise and set.</p>
+          </div>
+          <Link href="/today" className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-accent hover:underline">
+            Today&apos;s full sky <span aria-hidden="true" className="ml-1">→</span>
+          </Link>
+        </div>
+        <div className="mt-4">
+          <SkyView compact />
+        </div>
       </section>
       {Object.keys(compatibility).length ? (
         <section aria-labelledby="match-h" className="mx-auto mb-12 max-w-5xl px-4">
