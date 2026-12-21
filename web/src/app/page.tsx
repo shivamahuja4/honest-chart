@@ -84,7 +84,7 @@ export default async function Home() {
         </div>
       </section>
       <section aria-labelledby="explore-h" className="mx-auto mb-12 max-w-5xl px-4">
-        <h2 id="explore-h" className="font-display text-2xl font-semibold">Explore</h2>
+        <h2 id="explore-h" className="font-display text-2xl font-semibold">Where would you like to begin?</h2>
         <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {explore.map((e) => (
             <li key={e.href}>

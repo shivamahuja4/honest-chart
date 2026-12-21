@@ -14,7 +14,7 @@ export async function Footer() {
   return (
     <footer className="mt-16 border-t border-border bg-surface-2">
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 text-sm text-muted">
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
           {sections.map((s) => (
             <section key={s.heading}>
               <h2 className="font-semibold text-text">{s.heading}</h2>

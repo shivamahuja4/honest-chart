@@ -41,6 +41,8 @@ Read first: `docs/PLAN.md` (build order; the strategy doc is linked there) and `
 - Colours only through the tokens in `web/src/app/globals.css`; both themes must pass contrast 4.5:1.
 - Every public page: `pageMeta()` from `src/lib/meta.ts`, an entry in `src/lib/pages.ts` (drives the sitemap
   index and modified dates), works at 375 px, text 12 px or larger.
+- Navigation is one list, `src/lib/nav.ts`: it drives the desktop dropdowns, the phone menu and strip, and the
+  footer. Every PR that adds a feature or page set adds its hub there, in the section a visitor would look in.
 - Ads only through `<AdSlot>` and the rules in `docs/ADS.md`.
 - `cd web && npm run lint && npm run build` before pushing; keep Lighthouse mobile at 90+.
 
