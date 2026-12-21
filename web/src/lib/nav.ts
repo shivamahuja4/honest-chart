@@ -15,11 +15,12 @@ export type NavSection = {
 };
 
 export async function getNavSections(): Promise<NavSection[]> {
-  const [signs, compatibility, placements, events, posts] = await Promise.all([
+  const [signs, compatibility, placements, events, lifePath, posts] = await Promise.all([
     getTexts("signs"),
     getTexts("compatibility"),
     getTexts("placements"),
     getTexts("events"),
+    getTexts("life-path"),
     getPosts(),
   ]);
   const has = (t: Record<string, unknown>) => Object.keys(t).length > 0;
@@ -29,6 +30,7 @@ export async function getNavSections(): Promise<NavSection[]> {
       inBar: true,
       links: [
         { href: "/horoscope", label: "Daily horoscopes", hint: "Today and tomorrow for your sign" },
+        { href: "/horoscope#weekly", label: "Weekly, monthly and love", hint: "The bigger picture for your sign" },
         { href: "/today", label: "Today's sky", hint: "Moon sign, phase and planet times" },
         { href: "/moon", label: "Moon phase today", hint: "% lit, its sign, next full Moon" },
         { href: "/moon/calendar", label: "Moon calendar", hint: "Every phase, month by month" },
@@ -46,9 +48,11 @@ export async function getNavSections(): Promise<NavSection[]> {
         { href: "/calculators/rising-sign", label: "Rising sign", hint: "Your ascendant, to the arcminute" },
         { href: "/calculators/moon-sign", label: "Moon sign", hint: "Even without a birth time" },
         { href: "/synastry", label: "Synastry chart", hint: "Compare two birth charts, aspect by aspect" },
+        { href: "/composite", label: "Composite chart", hint: "One chart for your relationship" },
         ...(has(compatibility) ? [{ href: "/compatibility", label: "Compatibility", hint: "How two signs get along" }] : []),
         { href: "/calculators/saturn-return", label: "Saturn return", hint: "Your exact dates" },
-        { href: "/calculators", label: "All 14 calculators", hint: "Venus, Mars, North Node, life path and more" },
+        { href: "/calculators/solar-return", label: "Solar return", hint: "Your birthday chart for the year ahead" },
+        { href: "/calculators", label: "All 16 calculators", hint: "Moon phase at birth, life path, Venus and more" },
       ],
     },
     {
@@ -60,6 +64,7 @@ export async function getNavSections(): Promise<NavSection[]> {
         { href: "/birthday", label: "Sign by birthday", hint: "All 366 days, with cusp times" },
         ...(has(placements) ? [{ href: "/placements", label: "Placements", hint: "Your planets, sign by sign" }] : []),
         { href: "/chinese-zodiac", label: "Chinese zodiac", hint: "Your animal, with New Year dates" },
+        ...(has(lifePath) ? [{ href: "/life-path-number", label: "Life path numbers", hint: "What 1 to 9, 11, 22 and 33 mean" }] : []),
         { href: "/how-we-calculate", label: "How we calculate", hint: "Our methods, in the open" },
       ],
     },
@@ -77,6 +82,7 @@ export async function getNavSections(): Promise<NavSection[]> {
       links: [
         { href: "/about", label: "About us" },
         { href: "/contact", label: "Contact" },
+        { href: "/moon/widget", label: "Free Moon widget" },
       ],
     },
   ];

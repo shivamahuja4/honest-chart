@@ -11,7 +11,12 @@ import { SKY_TZ, SKY_TZ_LABEL } from "./sky";
 // Unapproved pages answer 404, are never linked and never appear in a sitemap: no thin pages.
 
 export const EVERGREEN_TAG = "evergreen";
-export type EvergreenSet = "signs" | "compatibility" | "placements" | "yearly-2027" | "events";
+export type EvergreenSet = "signs" | "compatibility" | "placements" | "yearly-2027" | "events" | "life-path" | "chinese-zodiac";
+
+// Numerology and Chinese zodiac texts: one per life path number and one per animal (12 + 12 fixed slugs).
+export const LIFE_PATH_NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "11", "22", "33"];
+export const CHINESE_ANIMALS = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
+export const animalFromSlug = (slug: string) => CHINESE_ANIMALS.find((a) => a.toLowerCase() === slug) ?? null;
 export type EvergreenText = { title: string; description: string; body: string; updated: string };
 
 const ENGINE_URL = (process.env.ENGINE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -172,13 +177,16 @@ export function signDistance(a: string, b: string): number {
 
 // ---------- Sitemaps ----------
 
-const HUBS: Record<EvergreenSet, string> = { signs: "/signs", "yearly-2027": "/signs", compatibility: "/compatibility", placements: "/placements", events: "/events" };
+const HUBS: Record<EvergreenSet, string> = { signs: "/signs", "yearly-2027": "/signs", compatibility: "/compatibility", placements: "/placements", events: "/events",
+  "life-path": "/life-path-number", "chinese-zodiac": "/chinese-zodiac" };
 const valid: Record<EvergreenSet, (slug: string) => boolean> = {
   signs: (s) => !!signFromSlug(s),
   "yearly-2027": (s) => !!signFromSlug(s),
   compatibility: (s) => !!pairFromSlug(s),
   placements: (s) => !!placementFromSlug(s),
   events: (s) => /^(full-moon|blue-moon|mercury-retrograde|solar-eclipse|lunar-eclipse)-[a-z]+-20(26|27|28)$/.test(s),
+  "life-path": (s) => LIFE_PATH_NUMBERS.includes(s),
+  "chinese-zodiac": (s) => !!animalFromSlug(s),
 };
 const pathFor = (set: EvergreenSet, slug: string) =>
   set === "yearly-2027" ? `/horoscope/${slug}/2027` : `${HUBS[set]}/${slug}`;
@@ -188,6 +196,8 @@ export const EVERGREEN_SITEMAPS: { path: string; sets: EvergreenSet[] }[] = [
   { path: "/sitemaps/compatibility.xml", sets: ["compatibility"] },
   { path: "/sitemaps/placements.xml", sets: ["placements"] },
   { path: "/sitemaps/events.xml", sets: ["events"] },
+  { path: "/sitemaps/life-path.xml", sets: ["life-path"] },
+  { path: "/sitemaps/chinese-zodiac.xml", sets: ["chinese-zodiac"] },
 ];
 
 // Approved pages of the sets, plus their hub, with real modified dates. Empty when nothing is approved.

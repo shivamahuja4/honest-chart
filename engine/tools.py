@@ -210,3 +210,66 @@ def chinese_years(first: int = 1900, last: int = 2100) -> list[dict]:
         a["ends"] = (date.fromisoformat(b["starts"]) - timedelta(days=1)).isoformat()
     out[-1]["ends"] = (chinese_new_year(last + 1) - timedelta(days=1)).isoformat()
     return out
+
+
+# ---------- Solar return ----------
+
+def solar_return_moment(natal_sun: float, year: int, birth_month: int, birth_day: int) -> float:
+    """Julian day (UT) when the Sun comes back to its exact natal longitude in `year`.
+
+    The Sun moves about 1° a day and never stations, so there is exactly one crossing within a few days of the
+    birthday; it is bracketed from 3 days before to 3 days after and bisected to well under a second."""
+    day = min(birth_day, 28) if birth_month == 2 else birth_day
+    mid = C.julian_day(datetime(year, birth_month, day, 12, tzinfo=timezone.utc))
+    f = lambda t: _wrap(_lon(t, swe.SUN) - natal_sun)  # noqa: E731
+    roots = _roots(f, mid - 3, mid + 3)
+    if len(roots) != 1:
+        raise ValueError(f"expected one solar return near the birthday in {year}, found {len(roots)}")
+    return roots[0]
+
+
+def solar_return(natal: dict, year: int, tz_name: str, lat: float, lon: float, settings: "C.ChartSettings") -> dict:
+    """A chart for the moment of the solar return, cast for where the person spends that birthday."""
+    sun = next(b for b in natal["bodies"] if b["name"] == "Sun")["longitude"]
+    bdate = date.fromisoformat(natal["input"]["date"])
+    jd = solar_return_moment(sun, year, bdate.month, bdate.day)
+    utc = _jd_to_utc(jd)
+    local = utc.astimezone(bt._zone(tz_name))
+    # Cast through the natal chart code so houses, points and aspects follow the same conventions. fold picks the
+    # right hour if the moment falls in a repeated clock-change hour.
+    chart = C.natal_chart(local.date(), local.time().replace(tzinfo=None), tz_name, lat, lon, settings,
+                          "later" if local.fold else "earlier")
+    return {"year": year, "moment": _stamp(jd, tz_name), "natal_sun_longitude": round(sun, 6), "chart": chart}
+
+
+# ---------- The Moon phase you were born under ----------
+
+def birth_moon(natal: dict) -> dict:
+    """The Moon's phase at birth (at local noon when the time is unknown), with the new and full Moons either side."""
+    jd = natal["moment"]["julian_day_ut"]
+    by = {b["name"]: b for b in natal["bodies"]}
+    elong = (by["Moon"]["longitude"] - by["Sun"]["longitude"]) % 360
+    tz = natal["input"]["timezone"]
+    elong_f = lambda t: _wrap(_lon(t, swe.MOON) - _lon(t, swe.SUN))  # noqa: E731
+
+    def nearest(angle: float, before: bool) -> dict:
+        lo, hi = (jd - 31, jd) if before else (jd, jd + 31)
+        roots = _roots(lambda t: _wrap(elong_f(t) - angle), lo, hi)
+        t = roots[-1] if before else roots[0]
+        return {"sign": C.sign_of(_lon(t, swe.MOON))["sign"], **_stamp(t, tz)}
+
+    # Phase name within half a day of a main phase is only certain when the birth time is known.
+    uncertain = not natal["time_known"] and any(abs(((elong - a + 180) % 360) - 180) < 7 for a in (0, 90, 180, 270))
+    return {
+        "elongation": round(elong, 4),
+        "phase": moon_phase_name(elong),
+        "illumination_pct": round((1 - math.cos(math.radians(elong))) / 2 * 100, 1),
+        "waxing": elong < 180,
+        "moon_sign": by["Moon"]["sign"],
+        "time_known": natal["time_known"],
+        "phase_uncertain": uncertain,
+        "previous_new_moon": nearest(0.0, True),
+        "previous_full_moon": nearest(180.0, True),
+        "next_new_moon": nearest(0.0, False),
+        "next_full_moon": nearest(180.0, False),
+    }

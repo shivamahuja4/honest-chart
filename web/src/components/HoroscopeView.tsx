@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { SaveMySign } from "@/components/SaveMySign";
 import { ShareButton } from "@/components/ShareButton";
+import { HoroscopeTabs } from "@/components/HoroscopeTabs";
 import { SignSwitcher } from "@/components/SignSwitcher";
 import { SIGN_FACTS, SIGN_GLYPHS, SIGNS } from "@/lib/chart";
 import { type SignFacts, getHoroscopeDay } from "@/lib/horoscope";
@@ -72,7 +73,7 @@ export async function HoroscopeView({ sign, offset }: { sign: string; offset: 0 
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <SignSwitcher current={sign} offset={offset} />
+      <SignSwitcher current={sign} suffix={offset ? "/tomorrow" : ""} />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -93,23 +94,7 @@ export async function HoroscopeView({ sign, offset }: { sign: string; offset: 0 
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-      <nav aria-label="Day" className="flex gap-2">
-        {(
-          [
-            ["Today", `/horoscope/${slug}`, 0],
-            ["Tomorrow", `/horoscope/${slug}/tomorrow`, 1],
-          ] as const
-        ).map(([label, href, o]) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={o === offset ? "page" : undefined}
-            className={`min-h-11 rounded-full border px-4 py-2.5 text-[0.9375rem] ${o === offset ? "border-accent bg-accent-soft font-medium" : "border-border hover:bg-surface-2"}`}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <HoroscopeTabs slug={slug} current={offset === 0 ? "today" : "tomorrow"} />
       <SaveMySign sign={sign} />
       <ShareButton title={`${sign} horoscope for ${when}`} path={path} />
       </div>
@@ -123,7 +108,7 @@ export async function HoroscopeView({ sign, offset }: { sign: string; offset: 0 
         </article>
       ) : (
         <p className="mt-6 text-[1.0625rem] text-muted">
-          The written reading for {when} is still being edited. Here is the real sky it will come from.
+          The written reading for {when} isn&apos;t ready yet. Here is the real sky it will come from.
         </p>
       )}
 

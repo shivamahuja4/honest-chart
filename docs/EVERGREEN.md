@@ -10,6 +10,8 @@ private content repo (`evergreen/<set>.json`). Code: `web/src/lib/evergreen.ts`,
 | placements | `/placements/<body>-in-<sign>` | 156 (13 bodies) | the body's periods in the sign (Sun, Mercury to Pluto) |
 | yearly-2027 | `/horoscope/<sign>/2027` | 12 | 2027 eclipses, Mercury retrogrades, slow-planet ingresses, New/Full Moon in the sign, in solar houses |
 | events | `/events/<slug>` | 61 | full Moons (blue moon for a month's second), Mercury retrogrades, eclipses: times, degrees, house per sign |
+| life-path | `/life-path-number/<n>` (1 to 9, 11, 22, 33) | 12 | none (numerology); hub `/life-path-number` |
+| chinese-zodiac | `/chinese-zodiac/<animal>` | 12 | the animal's years and elements, 1924 to 2043, from the engine |
 
 Plus four hubs (`/signs`, `/compatibility`, `/placements`, `/events`): 323 URLs in all, fixed in code.
 
@@ -56,11 +58,14 @@ Built only from engine data, so they are live without a content text. 66 URLs, a
 | Moon phase today | `/moon` | 1 | daily |
 | Moon calendar hub and months 2026 to 2028 | `/moon/calendar`, `/moon/<month>-<year>` | 37 | never (fixed) |
 | Retrograde planets now, per planet | `/retrograde`, `/retrograde/<planet>` (Mercury to Pluto) | 9 | daily |
-| Calculators hub and 14 calculators | `/calculators`, `/calculators/<tool>` | 15 | never |
+| Calculators hub and 16 calculators | `/calculators`, `/calculators/<tool>` | 17 | never |
 | Zodiac sign dates | `/zodiac-sign-dates` | 1 | never |
 | Chinese zodiac years | `/chinese-zodiac` | 1 | daily (current year) |
 | Synastry chart (two people) | `/synastry` | 1 | never |
 | Your transits today (personal, in the browser) | `/transits` | 1 | never |
+| Composite chart (two people) | `/composite` | 1 | never |
+| Free Moon widget page (the embed itself, `/embed/moon`, is noindex and not in the sitemap) | `/moon/widget` | 1 | never |
+| Weekly, monthly and love horoscopes per sign | `/horoscope/<sign>/weekly`, `/monthly`, `/love` | 36 | daily (period facts + approved texts) |
 
 Birthday pages: `/birthday` plus one page per calendar day, Feb 29 included (`/birthday/<month>-<day>`): 367 URLs,
 fixed in `web/src/lib/birthdays.ts`, child sitemap `/sitemaps/birthdays.xml`, built once from the almanac.

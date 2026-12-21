@@ -82,9 +82,9 @@ numerology (life path) and the Chinese zodiac, and not angel numbers or tarot.
 | Step | Work | Status |
 |---|---|---|
 | 1 | Moon phase today and Moon calendar; live retrograde pages; 14 calculators; zodiac sign dates; Chinese zodiac years | Done (PR 18) |
-| 2 | Synastry chart, birthday pages (366 days), personal daily transits, shareable result cards and link previews (Shivam chose these, 21 Dec 2026) | This PR |
-| 2b | Composite chart; solar return; Moon phase you were born under | Not started |
-| 3 | Texts: placements (156), weekly and monthly horoscopes, life path numbers, Chinese animals | Content runs |
+| 2 | Synastry chart, birthday pages (366 days), personal daily transits, shareable result cards and link previews (Shivam chose these, 21 Dec 2026) | Done (PR 21) |
+| 2b | Composite chart; solar return; Moon phase you were born under; weekly, monthly and love horoscope pages; life path and Chinese animal pages; embeddable Moon widget (`/embed/moon`, for links) | This PR |
+| 3 | Texts: weekly + love (every Wednesday run), monthly (month end), life path 12 and Chinese animals 12 (done, content PR 18), placements in batches of 12 a few days apart (Moon done; Sun, Venus, Mars, Mercury next) | Content runs |
 
 ## Hosting (since week 3)
 

@@ -72,6 +72,8 @@ export default async function MoonToday() {
         </p>
       </section>
 
+      <p className="mt-6 text-[0.9375rem]">Have a website? <Link href="/moon/widget" className="text-accent underline">Add this Moon to it, free</Link>.</p>
+
       <section aria-labelledby="cal-h" className="mt-10">
         <h2 id="cal-h" className="font-display text-xl font-semibold">Moon calendar, {monthLabel(y, m)}</h2>
         <div className="mt-3">

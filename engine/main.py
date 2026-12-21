@@ -115,6 +115,46 @@ def transits(req: TransitsRequest):
         raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
 
 
+@app.post("/api/composite", dependencies=[Depends(require_site_key)])
+def composite(req: SynastryRequest):
+    ca, cb = _chart(req.a), _chart(req.b)
+    return {"a": ca, "b": cb, **relations.composite(ca, cb)}
+
+
+class SolarReturnRequest(BaseModel):
+    birth: ChartRequest
+    year: int = Field(..., ge=1900, le=2100)
+    # Where the person spends that birthday: the return chart's houses are cast there. Defaults to the birthplace.
+    timezone: str | None = Field(None, max_length=64)
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
+
+
+@app.post("/api/solar-return", dependencies=[Depends(require_site_key)])
+def solar_return(req: SolarReturnRequest):
+    natal = _chart(req.birth)
+    if req.year < req.birth.date.year:
+        raise HTTPException(422, {"code": "year_before_birth", "message": "Pick a year from your birth year on."})
+    where = (req.timezone, req.latitude, req.longitude)
+    if any(v is not None for v in where) and not all(v is not None for v in where):
+        raise HTTPException(422, {"code": "place_incomplete", "message": "Pick the place from the list."})
+    tz, lat, lon = where if where[0] is not None else (req.birth.timezone, req.birth.latitude, req.birth.longitude)
+    try:
+        bt._zone(tz)
+        sr = tools.solar_return(natal, req.year, tz, lat, lon, C.ChartSettings(req.birth.house_system, req.birth.node))
+        return {"natal": natal, **sr}
+    except bt.BirthTimeError as e:
+        raise HTTPException(422, {"code": e.code, "message": e.message})
+    except C.EphemerisMissing as e:
+        raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
+
+
+@app.post("/api/birth-moon", dependencies=[Depends(require_site_key)])
+def birth_moon(req: ChartRequest):
+    natal = _chart(req)
+    return {"natal": natal, **tools.birth_moon(natal)}
+
+
 class SunSignRequest(BaseModel):
     # A birth date is birth data: POST body only, never the URL.
     date: dt.date
@@ -169,6 +209,19 @@ def daily_sky(date: dt.date, tz: str = Query("America/New_York", max_length=64))
 def daily_sign_facts(date: dt.date, tz: str = Query("America/New_York", max_length=64)):
     day = _sky_day(date, tz)
     return JSONResponse({"date": day["date"], "timezone": tz, "signs": sky.sign_facts(day)}, headers=SKY_CACHE)
+
+
+@app.get("/api/sky/signs/period")
+def period_sign_facts(start: dt.date, days: int = Query(..., ge=7, le=31), tz: str = Query("America/New_York", max_length=64)):
+    """Weekly (7 days) and monthly (28 to 31 days) facts per Sun sign, for the weekly, monthly and love horoscopes."""
+    _sky_day(start, tz)
+    _sky_day(start + dt.timedelta(days=days - 1), tz)
+    return JSONResponse(_period(start, days, tz), headers=SKY_CACHE)
+
+
+@lru_cache(maxsize=64)
+def _period(start: dt.date, days: int, tz: str) -> dict:
+    return sky.period_sign_facts(start, days, tz)
 
 
 class BirthDateRequest(BaseModel):

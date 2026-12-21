@@ -18,21 +18,25 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: "/terms", title: "Terms", updated: "2026-12-15" },
 ];
 
-// Daily horoscopes: an index plus today and tomorrow for each of the 12 signs (25 URLs, fixed).
+// Horoscopes: an index plus today, tomorrow, this week, this month and love for each of the 12 signs (61 URLs, fixed).
 export const HOROSCOPE_PAGES: StaticPage[] = [
-  { path: "/horoscope", title: "Daily horoscopes", updated: "2026-12-15" },
+  { path: "/horoscope", title: "Horoscopes", updated: "2026-12-21" },
   ...SIGNS.flatMap((s) => [
     { path: `/horoscope/${s.toLowerCase()}`, title: `${s} horoscope today`, updated: "" },
     { path: `/horoscope/${s.toLowerCase()}/tomorrow`, title: `${s} horoscope tomorrow`, updated: "" },
+    { path: `/horoscope/${s.toLowerCase()}/weekly`, title: `${s} weekly horoscope`, updated: "" },
+    { path: `/horoscope/${s.toLowerCase()}/monthly`, title: `${s} monthly horoscope`, updated: "" },
+    { path: `/horoscope/${s.toLowerCase()}/love`, title: `${s} love horoscope`, updated: "" },
   ]),
 ];
 
-// Tools: Moon phase and calendar, retrograde status, calculators, sign dates, Chinese zodiac, synastry, personal transits
-// (all fixed: 1 + 1 + 36 + 1 + 8 + 1 + 14 + 1 + 1 + 1 + 1 = 66 URLs). Pages rebuilt daily carry no lastmod.
+// Tools: Moon phase and calendar, retrograde status, calculators, sign dates, Chinese zodiac, synastry, personal transits,
+// composite chart, Moon widget (all fixed: 1 + 1 + 1 + 36 + 1 + 8 + 1 + 16 + 1 + 1 + 1 + 1 + 1 = 70 URLs). Pages rebuilt daily carry no lastmod.
 const TOOLS_UPDATED = "2026-12-21";
 export const TOOL_PAGES: StaticPage[] = [
   { path: "/moon", title: "Moon phase today", updated: "" },
   { path: "/moon/calendar", title: "Moon calendar 2026 to 2028", updated: TOOLS_UPDATED },
+  { path: "/moon/widget", title: "Moon phase widget", updated: TOOLS_UPDATED },
   ...MOON_MONTHS.map((m) => ({ path: `/moon/${m.slug}`, title: `Moon calendar ${m.slug}`, updated: TOOLS_UPDATED })),
   { path: "/retrograde", title: "Retrograde planets now", updated: "" },
   ...RETRO_PLANETS.map((p) => ({ path: `/retrograde/${p.toLowerCase()}`, title: `Is ${p} retrograde?`, updated: "" })),
@@ -41,6 +45,7 @@ export const TOOL_PAGES: StaticPage[] = [
   { path: "/zodiac-sign-dates", title: "Zodiac sign dates", updated: TOOLS_UPDATED },
   { path: "/chinese-zodiac", title: "Chinese zodiac", updated: "" },
   { path: "/synastry", title: "Synastry chart", updated: TOOLS_UPDATED },
+  { path: "/composite", title: "Composite chart", updated: TOOLS_UPDATED },
   { path: "/transits", title: "Your transits today", updated: TOOLS_UPDATED },
 ];
 

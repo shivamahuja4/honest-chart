@@ -23,7 +23,8 @@ export const retroFromSlug = (slug: string): RetroPlanet | null => RETRO_PLANETS
 // "date" kinds need only a birth date. Life path is pure arithmetic and runs in the browser.
 export type CalculatorKind =
   | { type: "chart"; focus: "Ascendant" | "Midheaven" | "Big Three" | "Saturn return" | string; needsTime: boolean }
-  | { type: "date"; tool: "sun-sign" | "chinese-zodiac" | "life-path" };
+  | { type: "date"; tool: "sun-sign" | "chinese-zodiac" | "life-path" }
+  | { type: "custom"; tool: "solar-return" | "birth-moon" };
 
 export type Calculator = {
   slug: string;
@@ -106,6 +107,16 @@ export const CALCULATORS: Calculator[] = [
     lead: "The Chinese year starts at Chinese New Year, between 21 January and 20 February, not on 1 January. If you were born in January or February, the New Year date decides your animal.",
     button: "Find my animal",
     kind: { type: "date", tool: "chinese-zodiac" } },
+  { slug: "solar-return", name: "Solar return calculator", title: "Solar return calculator: your birthday chart",
+    description: "Free solar return chart: the exact moment the Sun returns to its birth degree this year, with the return chart's rising sign, Moon and houses.",
+    lead: "Your solar return is the moment the Sun comes back to the exact degree it held when you were born, on or within a day of your birthday. Astrologers read the chart for that moment as a theme for the year ahead.",
+    button: "Find my solar return",
+    kind: { type: "custom", tool: "solar-return" } },
+  { slug: "birth-moon-phase", name: "Birth Moon phase calculator", title: "What Moon phase was I born under? Free calculator",
+    description: "Find the Moon phase on the day you were born: new, crescent, quarter, gibbous or full, how much was lit, and the new and full Moons around your birth.",
+    lead: "The Moon's phase is the angle between the Sun and the Moon. Enter your birth details to see which phase you were born under, how much of the Moon was lit, and its sign.",
+    button: "Find my Moon phase",
+    kind: { type: "custom", tool: "birth-moon" } },
 ];
 export const calculatorFromSlug = (slug: string) => CALCULATORS.find((c) => c.slug === slug) ?? null;
 
