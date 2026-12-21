@@ -7,7 +7,7 @@ import { CALCULATORS } from "@/lib/tools";
 export const metadata = pageMeta(
   "/calculators",
   "Free astrology calculators: rising sign, Moon sign and more",
-  "Free, accurate astrology calculators: rising sign, Moon sign, Big Three, Venus and Mars signs, North Node, Chiron, Lilith, Saturn return, plus life path and Chinese zodiac.",
+  "Free, accurate astrology calculators: rising sign, Moon sign, Big Three, Venus and Mars signs, North Node, Chiron, Lilith, Saturn return and more.",
 );
 
 export default function CalculatorsHub() {

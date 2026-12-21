@@ -1,16 +1,18 @@
 import { blogSitemapPages } from "./blog";
 import { EVERGREEN_SITEMAPS, evergreenSitemapPages } from "./evergreen";
-import { HOROSCOPE_PAGES, TOOL_PAGES } from "./pages";
+import { HOROSCOPE_PAGES, STATIC_PAGES, TOOL_PAGES } from "./pages";
 import { INDEXABLE, SITE, absoluteUrl } from "./site";
 
 // IndexNow tells Bing, Yandex, Seznam and Naver (and through them some AI answer engines) that a URL changed.
 // No account: the key is public by design and proves we own the host because web/public/<key>.txt serves it.
 export const INDEXNOW_KEY = "0611b37f549d9284c950ca97fb0e6e9c";
 
-// The URLs that change today: the daily pages, plus evergreen pages and blog posts approved or updated since yesterday.
+// The URLs that change today: the daily pages, plus fixed pages, evergreen pages and blog posts added or updated
+// since yesterday (fixed pages by their `updated` date in pages.ts).
 export async function changedUrls(today: string): Promise<string[]> {
   const yesterday = new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10);
-  const daily = ["/today", ...[...HOROSCOPE_PAGES, ...TOOL_PAGES].filter((p) => !p.updated).map((p) => p.path)];
+  const fixed = [...STATIC_PAGES, ...HOROSCOPE_PAGES, ...TOOL_PAGES];
+  const daily = ["/today", ...fixed.filter((p) => !p.updated || p.updated >= yesterday).map((p) => p.path)];
   const evergreen = (await Promise.all([...EVERGREEN_SITEMAPS.map((m) => evergreenSitemapPages(m.sets)), blogSitemapPages()]))
     .flat()
     .filter((p) => p.updated >= yesterday)
