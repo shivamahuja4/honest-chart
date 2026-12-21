@@ -1,19 +1,18 @@
 import Link from "next/link";
 
-import { PRIMARY_NAV, STRIP_ORDER, getNavSections } from "@/lib/nav";
+import { STRIP, getNavSections } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 
-import { NavLinks, SiteMenu } from "./SiteMenu";
+import { DesktopNav, MobileMenu, NavStrip } from "./SiteMenu";
 import { ThemeToggle } from "./ThemeToggle";
 
-// Desktop: one bar with the main links, the theme switch and a Menu button for everything else.
-// Phones: the logo row, then a swipeable strip of the main links, so Horoscopes, Birth chart and Blog are always one
-// tap away; the Menu button opens every section.
+// Wide screens: the logo, a dropdown for each section (Horoscopes, Charts & tools, Learn, Blog) and a
+// "Free birth chart" button. Phones and tablets: the logo, a Menu button with every section, and a swipeable
+// strip of the most used pages, so Horoscopes, Birth chart and Blog are one tap away.
 export async function Header() {
   const sections = await getNavSections();
   const live = new Set(sections.flatMap((s) => s.links.map((l) => l.href)));
-  const primary = PRIMARY_NAV.filter((l) => live.has(l.href));
-  const strip = [...primary].sort((a, b) => STRIP_ORDER.indexOf(a.href) - STRIP_ORDER.indexOf(b.href));
+  const strip = STRIP.filter((l) => live.has(l.href));
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
@@ -21,16 +20,24 @@ export async function Header() {
           <span aria-hidden="true" className="text-accent">✶</span>
           {SITE.name}
         </Link>
+        <nav aria-label="Main" className="hidden lg:block">
+          <DesktopNav sections={sections} />
+        </nav>
         <div className="flex items-center gap-1">
-          <nav aria-label="Main" className="hidden md:block">
-            <NavLinks links={primary} variant="bar" />
-          </nav>
           <ThemeToggle />
-          <SiteMenu sections={sections} />
+          <Link
+            href="/birth-chart"
+            className="hidden min-h-11 items-center whitespace-nowrap rounded-full bg-accent px-4 text-[0.9375rem] font-medium text-accent-text hover:opacity-90 lg:inline-flex"
+          >
+            Free birth chart
+          </Link>
+          <div className="lg:hidden">
+            <MobileMenu sections={sections} />
+          </div>
         </div>
       </div>
-      <nav aria-label="Main" className="md:hidden">
-        <NavLinks links={strip} variant="strip" />
+      <nav aria-label="Popular" className="lg:hidden">
+        <NavStrip links={strip} />
       </nav>
     </header>
   );
