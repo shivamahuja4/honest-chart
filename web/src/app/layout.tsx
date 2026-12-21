@@ -5,6 +5,7 @@ import { Fraunces, Inter } from "next/font/google";
 
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { JsonLd } from "@/components/JsonLd";
 import { themeScript } from "@/components/ThemeToggle";
 import { INDEXABLE, SITE } from "@/lib/site";
 
@@ -48,6 +49,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
           Skip to content
         </a>
+        {/* Who publishes the site, for search engines and AI answer engines. */}
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon.svg`,
+                description: SITE.description, sameAs: [SITE.sourceUrl] },
+              { "@type": "WebSite", "@id": `${SITE.url}/#site`, name: SITE.name, url: SITE.url, description: SITE.description,
+                publisher: { "@id": `${SITE.url}/#org` }, inLanguage: "en" },
+            ],
+          }}
+        />
         <Header />
         <main id="main" className="flex-1">
           {children}
