@@ -79,7 +79,9 @@ Search: the day is sampled every hour, then each crossing is narrowed by bisecti
 about 0.55° an hour, so no two crossings of one kind fit inside an hour.
 
 **Solar houses for Sun-sign horoscopes.** For each Sun sign, that sign is the 1st house, the next sign the 2nd,
-and so on. This is the standard method for Sun-sign columns, since no birth time is known.
+and so on. This is the standard method for Sun-sign columns, since no birth time is known. Each
+event is placed by the sign the body is in at that exact moment, not at noon: on a day the Moon changes sign, its
+earlier and later aspects fall in different houses.
 
 **Rulers (horoscopes only).** Modern rulers, as popular Sun-sign horoscopes use them: Aries Mars, Taurus Venus,
 Gemini Mercury, Cancer Moon, Leo Sun, Virgo Mercury, Libra Venus, Scorpio Pluto, Sagittarius Jupiter, Capricorn
