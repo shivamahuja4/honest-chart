@@ -61,8 +61,9 @@ export function TextBody({ body }: { body: string }) {
 export type RelatedLink = { href: string; label: string; description?: string; meta?: string };
 
 // A collapsible "In this article" list, for texts with three or more sections.
-function Contents({ body }: { body: string }) {
-  const list = headings(body);
+// `extra` names sections the page adds after the text.
+function Contents({ body, extra = [] }: { body: string; extra?: string[] }) {
+  const list = [...headings(body), ...extra.map((text) => ({ id: headingId(text), text }))];
   if (list.length < 3) return null;
   return (
     <details open className="not-prose my-6 rounded-2xl border border-border bg-surface p-4 [&[open]>summary_.chev]:rotate-90">
@@ -149,6 +150,8 @@ export function EvergreenArticle({
   published,
   crumbs,
   meta,
+  top,
+  after,
 }: {
   path: string;
   text: EvergreenText;
@@ -158,6 +161,8 @@ export function EvergreenArticle({
   related: RelatedLink[];
   crumbs?: Crumb[];
   meta?: React.ReactNode;
+  top?: React.ReactNode; // above the heading, such as the sign switcher
+  after?: { heading: string; content: React.ReactNode }; // one more section below the text
 }) {
   return (
     <Prose adSlot={`evergreen${path.replace(/\//g, "-")}`}>
@@ -173,13 +178,20 @@ export function EvergreenArticle({
           publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
         }}
       />
+      {top}
       {crumbs ? <Breadcrumbs trail={crumbs} /> : kicker ? <p className="text-sm text-muted">{kicker}</p> : null}
       <h1>{text.title}</h1>
       <p className="lead">{text.description}</p>
       {meta}
-      <Contents body={text.body} />
+      <Contents body={text.body} extra={after ? [after.heading] : []} />
       {facts}
       <TextBody body={text.body} />
+      {after ? (
+        <>
+          <h2 id={headingId(after.heading)} className="scroll-mt-32">{after.heading}</h2>
+          {after.content}
+        </>
+      ) : null}
       <p className="text-sm text-muted">Written with AI help and reviewed against our own calculations. {published && published !== text.updated ? <>Published {published}. </> : null}Updated {text.updated}.</p>
       <NextStep />
       <RelatedCards links={related} />

@@ -8,7 +8,7 @@ private content repo (`evergreen/<set>.json`). Code: `web/src/lib/evergreen.ts`,
 | signs | `/signs/<sign>` | 12 | Sun's dates in the sign, 2026 to 2028 |
 | compatibility | `/compatibility/<a>-and-<b>` | 78 | elements, modalities, rulers, angle between signs |
 | placements | `/placements/<body>-in-<sign>` | 156 (13 bodies) | the body's periods in the sign (Sun, Mercury to Pluto) |
-| yearly-2027 | `/horoscope/<sign>/2027` | 12 | 2027 eclipses, Mercury retrogrades, slow-planet ingresses, New/Full Moon in the sign, in solar houses |
+| yearly-2027 | `/horoscope/<sign>/2027` | 12 | key dates box (eclipses, Mercury and Mars retrograde, slow-planet ingresses, New/Full Moon in the sign) and every event month by month, in solar houses (`web/src/lib/yearly.ts`) |
 | events | `/events/<slug>` | 61 | full Moons (blue moon for a month's second), Mercury retrogrades, eclipses: times, degrees, house per sign |
 | life-path | `/life-path-number/<n>` (1 to 9, 11, 22, 33) | 12 | none (numerology); hub `/life-path-number` |
 | chinese-zodiac | `/chinese-zodiac/<animal>` | 12 | the animal's years and elements, 1924 to 2043, from the engine |
@@ -39,6 +39,11 @@ Entry format (body: blank lines between paragraphs, `## ` for subheadings, `- ` 
 ```json
 { "aries": { "status": "approved", "title": "...", "description": "...", "body": "...", "updated": "2026-12-15" } }
 ```
+
+`yearly-2027` entries also carry `hook` (one line for the home page) and `months` (`january` to `december`), shown
+beside that month's exact dates. Check them with `python engine/yearly_check.py <file>`: it rejects an event in the
+wrong month, a planet in a sign it isn't in, or a sign in the wrong solar house. The home page features the 12 pages
+while yearly searches peak (December and January); move that block down once they fade.
 
 ## Notes
 

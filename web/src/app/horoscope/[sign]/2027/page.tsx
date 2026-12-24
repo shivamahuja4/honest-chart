@@ -1,9 +1,13 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EvergreenArticle, FactsBox, Unavailable } from "@/components/Evergreen";
+import { HoroscopeTabs } from "@/components/HoroscopeTabs";
+import { SignSwitcher } from "@/components/SignSwitcher";
 import { SIGN_FACTS, SIGNS } from "@/lib/chart";
-import { type Almanac, formatDateEt, formatEt, getAlmanac, getTexts, ord, signFromSlug, signSlug, solarHouse } from "@/lib/evergreen";
+import { formatEt, getAlmanac, getTexts, MONTHS, signFromSlug, signSlug } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
+import { type YearEvent, yearEvents } from "@/lib/yearly";
 
 export function generateStaticParams() {
   return SIGNS.map((s) => ({ sign: signSlug(s) }));
@@ -15,23 +19,33 @@ export async function generateMetadata({ params }: PageProps<"/horoscope/[sign]/
   return text ? pageMeta(`/horoscope/${slug}/2027`, text.title, text.description) : {};
 }
 
-const in2027 = (utc: string | null) => !!utc && formatDateEt(utc).endsWith("2027");
-const SLOW = ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
+const MONTHS_HEADING = "Month by month";
 
-// The year's big moments for one Sun sign, each placed in its solar house.
-function yearEvents(a: Almanac, sign: string) {
-  const items: { utc: string; text: string }[] = [];
-  const h = (s: string) => `your ${ord(solarHouse(sign, s))} house`;
-  for (const e of a.eclipses.filter((x) => in2027(x.utc)))
-    items.push({ utc: e.utc, text: `${e.type[0].toUpperCase()}${e.type.slice(1)} ${e.kind} eclipse in ${e.sign}, ${h(e.sign)}` });
-  for (const r of (a.retrogrades.Mercury ?? []).filter((x) => in2027(x.station_retrograde)))
-    items.push({ utc: r.station_retrograde!, text: `Mercury turns retrograde in ${r.sign_at_retrograde}, ${h(r.sign_at_retrograde!)}, until ${r.station_direct ? formatDateEt(r.station_direct) : "after 2028"}` });
-  for (const body of SLOW)
-    for (const p of (a.sign_periods[body] ?? []).filter((x) => in2027(x.start)))
-      items.push({ utc: p.start!, text: `${body} ${p.retrograde_entry ? "moves back into" : "enters"} ${p.sign}, ${h(p.sign)}` });
-  for (const l of a.lunations.filter((x) => in2027(x.utc) && x.sign === sign))
-    items.push({ utc: l.utc, text: `${l.phase === "new moon" ? "New Moon" : "Full Moon"} in ${sign}, your 1st house` });
-  return items.sort((x, y) => x.utc.localeCompare(y.utc));
+// The year month by month: that month's exact dates from the engine, then the written text for this sign.
+function MonthByMonth({ sign, months, events }: { sign: string; months: Record<string, string>; events: YearEvent[] | null }) {
+  return (
+    <>
+      <p>Every date below is calculated for {sign}, in US Eastern time.</p>
+      <div className="not-prose grid gap-4">
+        {MONTHS.map((m, i) => (
+          <section key={m} aria-labelledby={`${m}-2027`} className="rounded-2xl border border-border bg-surface p-5">
+            <h3 id={`${m}-2027`} className="scroll-mt-32 font-display text-lg font-semibold capitalize">{m} 2027</h3>
+            <p className="mt-2">{months[m]}</p>
+            {events ? (
+              <ul className="mt-3 grid gap-1 border-t border-border pt-3 text-sm text-muted">
+                {events.filter((e) => e.month === i + 1).map((e) => (
+                  <li key={e.utc + e.text} className="flex gap-3">
+                    <span className="w-12 shrink-0 font-medium text-text">{e.day}</span>
+                    <span>{e.text}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ))}
+      </div>
+    </>
+  );
 }
 
 export default async function Yearly({ params }: PageProps<"/horoscope/[sign]/2027">) {
@@ -39,12 +53,13 @@ export default async function Yearly({ params }: PageProps<"/horoscope/[sign]/20
   const sign = signFromSlug(slug);
   const text = (await getTexts("yearly-2027"))[slug];
   if (!sign || !text) notFound();
-  let items: { utc: string; text: string }[] | null = null;
+  let events: YearEvent[] | null = null;
   try {
-    items = yearEvents(await getAlmanac(), sign);
+    events = yearEvents(await getAlmanac(), sign);
   } catch (e) {
     console.error("Almanac unavailable", e);
   }
+  const items = events?.filter((e) => e.key) ?? null;
   const signs = await getTexts("signs");
   const f = SIGN_FACTS[sign];
   const related = [
@@ -58,6 +73,17 @@ export default async function Yearly({ params }: PageProps<"/horoscope/[sign]/20
       text={text}
       kicker={`${f.element} · ${f.modality} · ruled by ${f.ruler}`}
       related={related}
+      top={<div className="not-prose"><SignSwitcher current={sign} suffix="/2027" /></div>}
+      meta={
+        <>
+        <div className="not-prose mb-4"><HoroscopeTabs slug={slug} current="2027" /></div>
+        <p className="text-[0.9375rem] text-muted">
+          Know your rising sign? Read that sign&apos;s year too: its houses fit your own chart more closely.{" "}
+          <Link href="/calculators/rising-sign">Find your rising sign</Link>.
+        </p>
+        </>
+      }
+      after={text.months ? { heading: MONTHS_HEADING, content: <MonthByMonth sign={sign} months={text.months} events={events} /> } : undefined}
       facts={
         <FactsBox title={`${sign} in 2027: the dates`} note={`Houses counted from ${sign} as your 1st house (solar houses).`}>
           {items ? (

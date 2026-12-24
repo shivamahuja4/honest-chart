@@ -15,8 +15,9 @@ export type NavSection = {
 };
 
 export async function getNavSections(): Promise<NavSection[]> {
-  const [signs, compatibility, placements, events, lifePath, posts] = await Promise.all([
+  const [signs, yearly, compatibility, placements, events, lifePath, posts] = await Promise.all([
     getTexts("signs"),
+    getTexts("yearly-2027"),
     getTexts("compatibility"),
     getTexts("placements"),
     getTexts("events"),
@@ -31,6 +32,7 @@ export async function getNavSections(): Promise<NavSection[]> {
       links: [
         { href: "/horoscope", label: "Daily horoscopes", hint: "Today and tomorrow for your sign" },
         { href: "/horoscope#weekly", label: "Weekly, monthly and love", hint: "The bigger picture for your sign" },
+        ...(has(yearly) ? [{ href: "/signs#2027-yearly-horoscopes", label: "2027 horoscopes", hint: "Your year, month by month" }] : []),
         { href: "/today", label: "Today's sky", hint: "Moon sign, phase and planet times" },
         { href: "/moon", label: "Moon phase today", hint: "% lit, its sign, next full Moon" },
         { href: "/moon/calendar", label: "Moon calendar", hint: "Every phase, month by month" },
