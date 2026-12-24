@@ -101,18 +101,34 @@ class TransitsRequest(BaseModel):
     timezone: str = Field(..., max_length=64, description="Where the person is now")
 
 
-@app.post("/api/transits", dependencies=[Depends(require_site_key)])
-def transits(req: TransitsRequest):
+def _transits(req: TransitsRequest) -> tuple[dict, dict]:
     if not (1900 <= req.date.year <= 2100):
         raise HTTPException(422, {"code": "date_out_of_range", "message": "Transits cover 1900 to 2100."})
     natal = _chart(req.birth)
     try:
         bt._zone(req.timezone)
-        return {"natal": natal, **relations.transits(natal, req.date, req.timezone)}
+        return natal, relations.transits(natal, req.date, req.timezone)
     except bt.BirthTimeError as e:
         raise HTTPException(422, {"code": e.code, "message": e.message})
     except C.EphemerisMissing as e:
         raise HTTPException(503, {"code": "ephemeris_missing", "message": str(e)})
+
+
+@app.post("/api/transits", dependencies=[Depends(require_site_key)])
+def transits(req: TransitsRequest):
+    natal, today = _transits(req)
+    return {"natal": natal, **today}
+
+
+AHEAD_DAYS = 30
+
+
+@app.post("/api/my-chart", dependencies=[Depends(require_site_key)])
+def my_chart(req: TransitsRequest):
+    """Everything the My chart page shows, in one request: the chart, today's transits and the 30 days after today."""
+    natal, today = _transits(req)
+    ahead = relations.month_ahead(natal, req.date + dt.timedelta(days=1), AHEAD_DAYS, req.timezone)
+    return {"natal": natal, "today": today, "ahead": ahead}
 
 
 @app.post("/api/composite", dependencies=[Depends(require_site_key)])

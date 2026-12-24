@@ -8,6 +8,7 @@ import { BigThreeCard } from "@/components/BigThreeCard";
 import { ChartTables } from "@/components/ChartTables";
 import { ChartWheel } from "@/components/ChartWheel";
 import { FocusResult } from "@/components/FocusResult";
+import { SaveChartButton } from "@/components/SaveChartButton";
 import { saveMySign, useMySign } from "@/lib/mySign";
 import {
   type Chart,
@@ -52,6 +53,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
   const [ambiguous, setAmbiguous] = useState<{ input: ChartInput; options: NonNullable<EngineError["options"]> } | null>(null);
   const [chart, setChart] = useState<Chart | null>(null);
   const [lastInput, setLastInput] = useState<ChartInput | null>(null);
+  const [lastPlace, setLastPlace] = useState("");
   const [shared, setShared] = useState<Shared | null>(null);
   const [copied, setCopied] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -77,7 +79,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
     };
   }, [query, city]);
 
-  async function calculate(input: ChartInput) {
+  async function calculate(input: ChartInput, place: string) {
     setBusy(true);
     setError("");
     setAmbiguous(null);
@@ -91,6 +93,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
       if (r.ok) {
         setChart(body as Chart);
         setLastInput(input);
+        setLastPlace(place);
         setShared(null);
         setCopied(false);
         if (window.location.hash) history.replaceState(null, "", window.location.pathname);
@@ -131,7 +134,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
       setNode(i.node);
       setQuery(parsed.place);
       setCity({ name: parsed.place, country: "", admin1: "", lat: i.latitude, lon: i.longitude, timezone: i.timezone });
-      void calculate(i);
+      void calculate(i, parsed.place);
     });
   }, []);
 
@@ -154,7 +157,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
         longitude: city.lon,
         house_system: houseSystem,
         node,
-      });
+      }, query);
   }
 
   async function copyChartLink() {
@@ -283,7 +286,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
             {busy ? "Calculating…" : submitLabel}
           </button>
           <p className="mt-2 text-sm text-muted">
-            Your details are used to calculate the chart and are not stored. <Link href="/privacy" className="underline">Privacy</Link>
+            Your details are used to calculate the chart and are not stored on our side. <Link href="/privacy" className="underline">Privacy</Link>
           </p>
         </div>
         <div aria-live="polite" className="sm:col-span-2 empty:hidden">
@@ -298,7 +301,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
                   <button
                     key={o.choice}
                     type="button"
-                    onClick={() => calculate({ ...ambiguous.input, ambiguous: o.choice })}
+                    onClick={() => calculate({ ...ambiguous.input, ambiguous: o.choice }, query)}
                     className="min-h-11 rounded-full border border-border bg-surface px-4 font-medium hover:bg-surface-2"
                   >
                     The {o.choice} one (UTC{o.utc_offset})
@@ -327,6 +330,7 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
             <div className="mt-4">
               <BigThreeCard sun={b3.sun} moon={b3.moon} moonOptions={b3.moonOptions} rising={b3.rising} />
             </div>
+            {lastInput ? <SaveChartButton chart={{ input: lastInput, place: lastPlace }} /> : null}
             <ReadMore sun={b3.sun} links={links} />
           </section>
 

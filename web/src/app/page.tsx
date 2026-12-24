@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { CompatibilityPicker } from "@/components/CompatibilityPicker";
 import { JsonLd } from "@/components/JsonLd";
+import { MyChartTeaser } from "@/components/MyChartTeaser";
 import { MySign } from "@/components/MySign";
 import { formatPostDate, getPosts, readingMinutes } from "@/lib/blog";
 import { SIGN_GLYPHS } from "@/lib/chart";
@@ -78,7 +79,8 @@ export default async function Home() {
           </Link>
         </div>
       </section>
-      <section aria-label="Your sign" className="mx-auto mb-10 max-w-5xl px-4">
+      <section aria-label="Your sign" className="mx-auto mb-10 grid max-w-5xl gap-4 px-4">
+        <MyChartTeaser />
         <div className="rounded-2xl border border-border bg-surface p-5">
           <MySign guides={Object.keys(guides)} yearly={Object.keys(yearly)} />
         </div>

@@ -21,6 +21,7 @@ ads on never makes the layout jump.
 | Slot id | Placement | Page |
 |---|---|---|
 | `calc-sidebar` | Sticky sidebar, desktop only | How we calculate |
+| `my-chart-below-ahead` | Below the 30-day list | My chart |
 
 ## Before turning ads on
 

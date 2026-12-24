@@ -5,30 +5,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { type BirthValue, BirthInput } from "@/components/BirthInput";
 import { ShareCard } from "@/components/ShareCard";
-import { ASPECT_GLYPHS, type Chart, SIGN_GLYPHS, SIGNS, glyph } from "@/lib/chart";
+import { ActiveList, ExactList, MoonToday, NoBirthTimeNote } from "@/components/TransitLists";
+import { glyph } from "@/lib/chart";
 import { type SavedChart, saveMyChart, useMyChart } from "@/lib/myChart";
+import { type Transits, longDate, ord, shift, today } from "@/lib/transits";
 
 // Today's sky on your own chart. The day is the visitor's own calendar day, in their device's time zone, so the
 // times are local to where they are now. Birth details go to the engine in a POST body and are not stored on the
 // server; they stay on the device only if the visitor ticks "Remember on this device".
-
-type Stamp = { utc: string; local: string; local_time: string };
-type Exact = Stamp & { transit: string; natal: string; aspect: string; natal_sign: string };
-type Active = { transit: string; natal: string; aspect: string; orb: number; applying: boolean; retrograde: boolean; natal_sign: string; transit_sign: string };
-type Position = { name: string; sign: string; display: string; retrograde: boolean; natal_house: number | null };
-type Transits = { date: string; timezone: string; time_known: boolean; natal: Chart; exact: Exact[]; active: Active[]; positions: Position[];
-  moon: { sign_at_start: string; sign_at_end: string; house_at_start: number | null; house_at_end: number | null } };
-
-const g = (sign: string) => SIGN_GLYPHS[SIGNS.indexOf(sign as (typeof SIGNS)[number])];
-const ord = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
-const clock = (hhmm: string) => {
-  const [h, m] = hhmm.split(":").map(Number);
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-};
-const today = () => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-const shift = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-const longDate = (iso: string) => new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
-const deg = (orb: number) => `${Math.floor(orb)}°${String(Math.round((orb % 1) * 60)).padStart(2, "0")}′`;
 
 export function TransitsTool() {
   const saved = useMyChart();
@@ -92,6 +76,7 @@ export function TransitsTool() {
       {saved && !editing ? (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-[0.9375rem]">
           <span>Showing the chart remembered on this device: born {saved.input.date}{saved.place ? `, ${saved.place}` : ""}.</span>
+          <Link href="/my-chart" className="inline-flex min-h-11 items-center rounded-full border border-border px-4 font-medium hover:bg-surface-2">Open My chart</Link>
           <button type="button" onClick={() => setEditing(true)} className="min-h-11 rounded-full border border-border px-4 font-medium hover:bg-surface-2">Change</button>
           <button type="button" onClick={() => { saveMyChart(null); setData(null); setWho(null); }} className="min-h-11 rounded-full px-4 text-muted underline">Forget my details</button>
         </div>
@@ -102,7 +87,7 @@ export function TransitsTool() {
           <BirthInput legend="Your birth details" initial={saved ?? undefined} onChange={setEntry} />
           <label className="flex min-h-11 items-center gap-2 text-[0.9375rem]">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-5 accent-[var(--accent)]" />
-            Remember on this device, so this page opens on my day next time
+            Remember on this device, so this page and My chart open on my day next time
           </label>
           <div>
             <button type="submit" disabled={busy} className="min-h-11 rounded-full bg-accent px-6 font-medium text-accent-text hover:opacity-90 disabled:opacity-60">
@@ -127,12 +112,8 @@ export function TransitsTool() {
 
           <section aria-labelledby="moon-h" className="rounded-2xl border border-accent bg-accent-soft p-5">
             <h3 id="moon-h" className="font-display text-xl font-semibold">The Moon in your chart</h3>
-            <p className="mt-1 text-[1.0625rem]">
-              The Moon is in <strong><span aria-hidden="true" className="text-accent">{g(data.moon.sign_at_start)} </span>{data.moon.sign_at_start}</strong>
-              {data.moon.house_at_start ? <>, your {ord(data.moon.house_at_start)} house</> : null}
-              {data.moon.sign_at_end !== data.moon.sign_at_start ? <>, then moves into <strong>{data.moon.sign_at_end}</strong>{data.moon.house_at_end ? <>, your {ord(data.moon.house_at_end)} house</> : null}</> : null}.
-            </p>
-            {!data.time_known ? <p className="mt-1 text-sm text-muted">Add your birth time to see which of your houses each planet is passing through.</p> : null}
+            <MoonToday day={data} />
+            {!data.time_known ? <NoBirthTimeNote /> : null}
             <ShareCard kicker="My sky today" title={longDate(data.date).split(",").slice(0, 2).join(",")} lines={top.length ? top : [`Moon in ${data.moon.sign_at_start}`]}
               fileName="my-transits-today" shareText="Today's sky on my own birth chart. See yours, free:" sharePath="/transits" button="Share my day" />
           </section>
@@ -140,18 +121,7 @@ export function TransitsTool() {
           <section aria-labelledby="exact-h">
             <h3 id="exact-h" className="font-display text-xl font-semibold">Exact today</h3>
             {data.exact.length ? (
-              <ol className="mt-3 divide-y divide-border rounded-2xl border border-border bg-surface">
-                {data.exact.map((e) => (
-                  <li key={`${e.utc}-${e.transit}-${e.natal}-${e.aspect}`} className="flex gap-4 px-4 py-3">
-                    <time dateTime={e.utc} className="w-20 shrink-0 tabular-nums text-muted">{clock(e.local_time)}</time>
-                    <span>
-                      <span aria-hidden="true" className="text-accent">{glyph(e.transit)}</span> {e.transit}{" "}
-                      <span aria-hidden="true" className="text-accent">{ASPECT_GLYPHS[e.aspect]}</span> {e.aspect} your{" "}
-                      <span aria-hidden="true" className="text-accent">{glyph(e.natal)}</span> {e.natal} in {e.natal_sign}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <ExactList exact={data.exact} />
             ) : <p className="mt-2 text-muted">Nothing reaches an exact aspect to your chart today.</p>}
             <p className="mt-2 text-sm text-muted">Times are in your device&apos;s time zone ({data.timezone.replace(/_/g, " ")}), at the moment each aspect is exact.</p>
           </section>
@@ -159,17 +129,7 @@ export function TransitsTool() {
           <section aria-labelledby="active-h">
             <h3 id="active-h" className="font-display text-xl font-semibold">In effect now (within 1°)</h3>
             {data.active.length ? (
-              <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-surface">
-                {data.active.map((x) => (
-                  <li key={`${x.transit}-${x.natal}-${x.aspect}`} className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-3">
-                    <span>
-                      <span aria-hidden="true" className="text-accent">{glyph(x.transit)}</span> {x.transit}{x.retrograde ? " (retrograde)" : ""} in {x.transit_sign}{" "}
-                      <span aria-hidden="true" className="text-accent">{ASPECT_GLYPHS[x.aspect]}</span> {x.aspect} your {x.natal} in {x.natal_sign}
-                    </span>
-                    <span className="text-sm tabular-nums text-muted">orb {deg(x.orb)}, {x.applying ? "building" : "fading"}</span>
-                  </li>
-                ))}
-              </ul>
+              <ActiveList active={data.active} />
             ) : <p className="mt-2 text-muted">No slow transit is within 1° of your chart today.</p>}
           </section>
 

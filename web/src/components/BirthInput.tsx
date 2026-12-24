@@ -55,8 +55,11 @@ export function BirthInput({ legend, initial, onChange }: {
     onChange(
       complete
         ? {
+            // Editing a saved chart keeps its house system and node, and which of two repeated clock hours it was.
             input: { date, time: timeUnknown ? null : time, timezone: city.timezone, latitude: city.lat, longitude: city.lon,
-              house_system: "placidus", node: "true" },
+              house_system: initial?.input.house_system ?? "placidus", node: initial?.input.node ?? "true",
+              ...(initial?.input.ambiguous && initial.input.date === date && initial.input.time === time && initial.input.timezone === city.timezone
+                ? { ambiguous: initial.input.ambiguous } : {}) },
             place: query,
           }
         : null,
