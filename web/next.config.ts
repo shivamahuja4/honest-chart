@@ -7,6 +7,18 @@ if (process.env.VERCEL && !process.env.ENGINE_URL) throw new Error("ENGINE_URL i
 const ENGINE_URL = (process.env.ENGINE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
+  // The old Vercel address served a full copy of the site. Send visitors and crawlers to the real domain; /api/* is
+  // left alone so Vercel Cron and anything else that calls the deployment address keep working.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "honest-chart.vercel.app" }],
+        destination: "https://starsexplained.com/:path",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/engine/:path*", destination: `${ENGINE_URL}/api/:path*` }];
   },

@@ -1,10 +1,10 @@
 // Smoke test against the live site. Runs hourly, after each production deploy (.github/workflows/smoke.yml) and on demand:
-//   SITE_URL=https://honest-chart.vercel.app ENGINE_URL=https://honest-chart-engine.vercel.app node scripts/smoke.mjs
+//   SITE_URL=https://starsexplained.com ENGINE_URL=https://honest-chart-engine.vercel.app node scripts/smoke.mjs
 // Uses a made-up birth (London, 15 July 1990, 9:00) whose Big Three Astro.com also gives:
 // Sun in Cancer, Moon in Aries, Virgo rising. A failure exits 1, which fails the workflow and emails the repo owner.
 import { chromium } from "playwright";
 
-const SITE = (process.env.SITE_URL ?? "https://honest-chart.vercel.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL ?? "https://starsexplained.com").replace(/\/$/, "");
 const ENGINE = (process.env.ENGINE_URL ?? "https://honest-chart-engine.vercel.app").replace(/\/$/, "");
 const failures = [];
 const check = (ok, what) => {

@@ -34,5 +34,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/smoke.mjs
         env:
-          SITE_URL: https://honest-chart.vercel.app
+          SITE_URL: https://starsexplained.com
           ENGINE_URL: https://honest-chart-engine.vercel.app
