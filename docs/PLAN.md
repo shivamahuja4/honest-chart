@@ -45,7 +45,7 @@ Build order:
 | Month | Build | Status |
 |---|---|---|
 | Dec | IndexNow ping in the daily cron; robots.txt naming AI crawlers; domain switch-over and indexing on (needs Shivam's domain) | IndexNow and robots done (PR #12); domain waits on Shivam |
-| Jan | Remember-my-sign home; links from chart results to placement pages; Pinterest pin images (1000x1500, from engine data and approved texts); ad slots wired but off | Remember-my-sign done (PR #12); the rest not started |
+| Jan | Remember-my-sign home; links from chart results to placement pages; Pinterest pin images (1000x1500, from engine data and approved texts); ad slots wired but off | Remember-my-sign done (PR #12); pin images and feeds built (24 Dec 2026) |
 | Feb | Email (if Shivam lifts the hold); "compare with a partner" share link (data in the URL fragment) | Not started |
 | Mar | Planet-in-house, rising and monthly 2027 sets | Not started |
 | Apr | "Remind me" for events; speed pass (Lighthouse mobile 90+) | Not started |
@@ -130,3 +130,16 @@ skips them (1 of about 16 hourly runs happened on 15-16 Dec 2026), so a free ext
 would be a better alarm; that needs Shivam's approval (new service).
 
 Open before launch: legal review of Privacy and Terms (Shivam).
+
+## Social media (since 24 Dec 2026)
+
+Shivam lifted the hold on social media on 24 Dec 2026. Pinterest comes first, because it can publish by itself from our
+own RSS feeds, for free and without an API key (https://help.pinterest.com/en-gb/node/1616).
+
+- Feeds, one per board: `/pins/feeds/2027-horoscopes.xml`, `/pins/feeds/moon-and-retrogrades.xml`,
+  `/pins/feeds/zodiac-and-birth-charts.xml`. Pictures: `/pins/<slug>.png`, 1000x1500, drawn by `src/lib/pinImage.tsx`.
+- Words come from `pins/*.json` in the private content repo. Dates on a pin come from the engine almanac, never the text.
+- A pin joins its feed on its `publish` day (US Eastern), after the daily cron. Feeds and pictures are in no sitemap, and
+  every pin links to a page that already exists, so this adds no crawlable page set.
+- The feed must list each picture once: Pinterest makes a separate pin from every picture it finds in an item.
+- No link posting on Reddit: astrology subreddits ban or tightly limit it.
