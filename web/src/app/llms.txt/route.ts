@@ -26,7 +26,7 @@ ${link("/transits", "Your transits today", "exact moments today's planets aspect
 ${link("/calculators/solar-return", "Solar return", "your birthday chart for any year, to the second")}
 ${link("/calculators/birth-moon-phase", "Moon phase you were born under", "the phase, share lit and Moon sign at your birth")}
 ${link("/birthday", "Birthday pages", "the zodiac sign, decan and exact cusp times for every day of the year")}
-${link("/moon/widget", "Free Moon phase widget", "today's Moon phase for any website, with a link back")}
+${link("/moon/widget", "Free Moon phase widget", "today's Moon phase for any website")}
 
 ## Horoscopes and sky
 ${link("/today", "Today's sky", "the day's real transits, ingresses and lunar phase")}

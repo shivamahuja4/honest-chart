@@ -1,10 +1,11 @@
 import { formatEt, getAlmanac } from "@/lib/evergreen";
 import { SITE, absoluteUrl } from "@/lib/site";
+import { SKY_TZ, localDate } from "@/lib/sky";
 import { getMoonCalendar, getToday, nextLunations } from "@/lib/tools";
 
 // The embeddable Moon widget: a small self-contained page other sites put in an iframe (code on /moon/widget).
 // Rebuilt once a day with the daily tag, like /moon. No scripts, no cookies, no tracking; follows the visitor's
-// light or dark setting. Kept out of search results; the copy-paste code carries a normal link to /moon.
+// light or dark setting. Kept out of search results; the copy-paste code carries an optional nofollow credit link.
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -24,11 +25,13 @@ export async function GET() {
   const day = cal?.days.find((d) => d.date === today);
   const { nextFull, nextNew } = nextLunations(almanac, new Date(`${today}T05:00:00Z`).toISOString());
   const next = [nextFull, nextNew].filter(Boolean).sort((a, b) => a!.utc.localeCompare(b!.utc))[0];
+  // The widget is built once a day, so on the day of a full or new Moon the moment may already have passed.
+  const nextLabel = next && localDate(new Date(next.utc), SKY_TZ) === today ? "Today's" : "Next";
   const phase = day ? day.phase[0].toUpperCase() + day.phase.slice(1) : "Moon phase today";
   const body = day
     ? `${moonSvg(day.elongation)}<div><p class="k">Moon today</p><p class="p">${esc(phase)}</p>
 <p>${Math.round(day.illumination_pct)}% lit, ${day.waxing ? "waxing" : "waning"}, in ${esc(day.sign_at_noon)}</p>
-${next ? `<p class="n">Next ${next.phase === "full moon" ? "full" : "new"} Moon: ${esc(formatEt(next.utc))}</p>` : ""}</div>`
+${next ? `<p class="n">${nextLabel} ${next.phase === "full moon" ? "full" : "new"} Moon: ${esc(formatEt(next.utc))}</p>` : ""}</div>`
     : `<div><p class="p">Moon phase today</p><p>Being calculated. Please check back soon.</p></div>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Moon phase today | ${esc(SITE.name)}</title>
