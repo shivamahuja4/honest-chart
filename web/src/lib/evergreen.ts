@@ -17,7 +17,8 @@ export type EvergreenSet = "signs" | "compatibility" | "placements" | "yearly-20
 export const LIFE_PATH_NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "11", "22", "33"];
 export const CHINESE_ANIMALS = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
 export const animalFromSlug = (slug: string) => CHINESE_ANIMALS.find((a) => a.toLowerCase() === slug) ?? null;
-export type EvergreenText = { title: string; description: string; body: string; updated: string };
+// `hook` (the home page line) and `months` (january to december) come only with the yearly horoscopes.
+export type EvergreenText = { title: string; description: string; body: string; updated: string; hook?: string; months?: Record<string, string> };
 
 const ENGINE_URL = (process.env.ENGINE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 // Approved texts only, published as static JSON by the Vercel project built from the private content repo
@@ -66,7 +67,7 @@ export async function getAlmanac(): Promise<Almanac> {
 
 // ---------- Dated events ----------
 
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+export const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 export type SkyEvent =
   | { slug: string; kind: "full-moon"; title: string; utc: string; lunation: Lunation }
@@ -125,7 +126,8 @@ export async function getTexts(set: EvergreenSet): Promise<Record<string, Evergr
     const approved = Object.fromEntries(
       Object.entries(doc)
         .filter(([, t]) => t.status === "approved" && t.title && t.description && t.body && /^\d{4}-\d{2}-\d{2}$/.test(t.updated ?? ""))
-        .map(([slug, t]) => [slug, { title: t.title, description: t.description, body: t.body, updated: t.updated }]),
+        .map(([slug, t]) => [slug, { title: t.title, description: t.description, body: t.body, updated: t.updated,
+          ...(t.hook ? { hook: t.hook } : {}), ...(t.months ? { months: t.months } : {}) }]),
     );
     cacheLife({ stale: 300, revalidate: 31_536_000, expire: 31_536_000 }); // no timer: the daily cron rebuilds it
     return approved;
@@ -138,7 +140,7 @@ export async function getTexts(set: EvergreenSet): Promise<Record<string, Evergr
 
 // ---------- Formatting ----------
 
-function localDateParts(utc: string): [number, number, number] {
+export function localDateParts(utc: string): [number, number, number] {
   const s = new Intl.DateTimeFormat("en-CA", { timeZone: SKY_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(utc));
   const [y, m, d] = s.split("-").map(Number);
   return [y, m, d];

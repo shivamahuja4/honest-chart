@@ -6,7 +6,7 @@ export function Prose({ children, adSlot }: { children: React.ReactNode; adSlot?
   const withAdColumn = ADS_ENABLED && adSlot;
   return (
     <div className={`mx-auto grid max-w-5xl gap-10 px-4 py-10 ${withAdColumn ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
-      <article className="prose-page max-w-[68ch]">{children}</article>
+      <article className="prose-page min-w-0 max-w-[68ch]">{children}</article>
       {withAdColumn ? <AdSlot placement="sidebar" id={adSlot} /> : null}
     </div>
   );

@@ -4,8 +4,8 @@ import { CompatibilityPicker } from "@/components/CompatibilityPicker";
 import { JsonLd } from "@/components/JsonLd";
 import { MySign } from "@/components/MySign";
 import { formatPostDate, getPosts, readingMinutes } from "@/lib/blog";
-import { SIGN_GLYPHS } from "@/lib/chart";
-import { getTexts } from "@/lib/evergreen";
+import { SIGN_GLYPHS, SIGNS } from "@/lib/chart";
+import { getTexts, signSlug } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
 import { SITE } from "@/lib/site";
 
@@ -36,6 +36,10 @@ export default async function Home() {
     getTexts("events"),
     getPosts(),
   ]);
+  // Yearly searches peak from December to January. Move this block down the page, or drop it, once they fade.
+  const yearAhead = SIGNS.map((sign) => ({ sign, slug: signSlug(sign) }))
+    .filter(({ slug }) => yearly[slug])
+    .map((s) => ({ ...s, hook: yearly[s.slug].hook }));
   const explore = [
     { href: "/horoscope", icon: "☉", title: "Daily horoscope", body: "Today and tomorrow for your sign, with the real transits behind it." },
     { href: "/birth-chart", icon: "✶", title: "Free birth chart", body: "Your Sun, Moon and rising sign, a chart wheel and every placement." },
@@ -83,6 +87,29 @@ export default async function Home() {
           <MySign guides={Object.keys(guides)} yearly={Object.keys(yearly)} />
         </div>
       </section>
+      {yearAhead.length ? (
+        <section aria-labelledby="year-h" className="mx-auto mb-12 max-w-5xl px-4">
+          <div className="rounded-2xl border border-accent/40 bg-accent-soft p-5 sm:p-6">
+            <h2 id="year-h" className="font-display text-2xl font-semibold">Your 2027 horoscope</h2>
+            <p className="mt-1 max-w-2xl text-[0.9375rem] text-muted">
+              Love, work and the whole year month by month, with the exact dates for your sign.
+            </p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {yearAhead.map(({ sign, slug, hook }) => (
+                <li key={slug}>
+                  <Link href={`/horoscope/${slug}/2027`} className="group flex h-full min-h-11 items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition hover:border-accent">
+                    <span aria-hidden="true" className="text-xl leading-6 text-accent">{SIGN_GLYPHS[SIGNS.indexOf(sign)]}</span>
+                    <span>
+                      <span className="block font-medium group-hover:text-accent">{sign} 2027</span>
+                      {hook ? <span className="mt-0.5 block text-sm text-muted">{hook}</span> : null}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
       <section aria-labelledby="explore-h" className="mx-auto mb-12 max-w-5xl px-4">
         <h2 id="explore-h" className="font-display text-2xl font-semibold">Where would you like to begin?</h2>
         <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
