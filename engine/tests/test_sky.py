@@ -115,3 +115,15 @@ def test_moon_phase_names():
     assert sky.moon_phase_name(185) == "full moon"
     assert sky.moon_phase_name(230) == "waning gibbous"
     assert sky.moon_phase_name(300) == "waning crescent"
+
+
+def test_aspect_houses_use_the_signs_at_the_exact_moment():
+    # 3 Jan 2027, New York: the Moon enters Sagittarius at 3:56 PM. Its morning aspects are made from Scorpio (8th
+    # from Aries), its evening ones from Sagittarius (9th), whatever sign it is in at noon.
+    aries = sky.sign_facts(sky.daily_sky(date(2027, 1, 3), "America/New_York"))["Aries"]
+    moon_house = {}
+    for a in aries["aspects"]:
+        if "Moon" in (a["a"], a["b"]):
+            i = 0 if a["a"] == "Moon" else 1
+            moon_house[a["b"] if i == 0 else a["a"]] = a["houses"][i]
+    assert moon_house == {"Venus": 8, "Jupiter": 8, "Neptune": 9, "Uranus": 9}

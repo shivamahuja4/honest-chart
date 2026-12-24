@@ -113,7 +113,8 @@ def exact_aspects(jd0: float, jd1: float, tz_name: str) -> list[dict]:
                 targets = [angle] if angle in (0, 180) else [angle, -angle]
                 for target in targets:
                     for jd in _roots(lambda t, x=target: _wrap(sep(t) - x), jd0, jd1):
-                        out.append({"a": na, "b": nb, "aspect": aspect, **_stamp(jd, tz_name)})
+                        out.append({"a": na, "b": nb, "aspect": aspect, "sign_a": C.sign_of(_lon(jd, ia))["sign"],
+                                    "sign_b": C.sign_of(_lon(jd, ib))["sign"], **_stamp(jd, tz_name)})
     return sorted(out, key=lambda e: e["utc"])
 
 
@@ -206,7 +207,8 @@ def sign_facts(sky: dict) -> dict:
             "in_your_sign": [p["name"] for p in sky["noon_positions"] if p["sign"] == sign],
             "ingresses": [{**e, "house": solar_house(sign, e["sign"])} for e in sky["ingresses"]],
             "aspects": [{**a, "involves_ruler": ruler in (a["a"], a["b"]),
-                         "houses": [solar_house(sign, noon[a["a"]]["sign"]), solar_house(sign, noon[a["b"]]["sign"])]}
+                         # Signs at the exact moment, not at noon: the Moon (or a planet) may change sign that day.
+                         "houses": [solar_house(sign, a["sign_a"]), solar_house(sign, a["sign_b"])]}
                         for a in sky["aspects"]],
             "stations": [{**s, "house": solar_house(sign, s["sign"]), "is_ruler": s["body"] == ruler}
                          for s in sky["stations"]],
