@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <Prose>
       <h1>Privacy policy</h1>
-      <p className="lead">Last updated 21 December 2026.</p>
+      <p className="lead">Last updated 24 December 2026.</p>
 
       <h2>Birth details</h2>
       <p>
@@ -27,10 +27,13 @@ export default function Privacy() {
         the home page can open on your horoscope. It is never sent to us. Choose &ldquo;Change sign&rdquo; to forget it.
       </p>
       <p>
-        On &ldquo;Your transits today&rdquo; you can tick &ldquo;Remember on this device&rdquo;. Your birth details are then kept in
-        your browser&apos;s own storage on this device, so the page can show your day each time you visit. They are sent to
-        our calculation server, in the request itself, only when your transits are worked out, and are not stored
-        there. Choose &ldquo;Forget my details&rdquo; to remove them. Names you type into the synastry tool never leave your browser.
+        You can save your own chart to &ldquo;My chart&rdquo;, or tick &ldquo;Remember on this device&rdquo; on &ldquo;Your
+        transits today&rdquo;. Your birth details are then kept in your browser&apos;s own storage on this device, so those
+        pages can show your day each time you visit. They are sent to our calculation server, in the request itself, only
+        when your chart and transits are worked out, and are not stored there. Choose &ldquo;Remove my chart from this
+        device&rdquo; or &ldquo;Forget my details&rdquo; to delete them. Clearing your browser&apos;s data deletes them too, and some
+        browsers do that by themselves after a week or more without a visit. Names you type into the synastry tool never
+        leave your browser.
       </p>
 
       <h2>Analytics</h2>

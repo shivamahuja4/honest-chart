@@ -144,6 +144,19 @@ function localDateParts(utc: string): [number, number, number] {
   return [y, m, d];
 }
 
+// Links from results to reading pages, only for texts that are approved (an unapproved page is never linked).
+export async function readingLinks(): Promise<Record<string, string>> {
+  const [placements, signs, yearly] = await Promise.all([getTexts("placements"), getTexts("signs"), getTexts("yearly-2027")]);
+  const links: Record<string, string> = {};
+  for (const [body, sign] of PLACEMENTS) {
+    const slug = placementSlug(body, sign);
+    if (placements[slug]) links[`${body}|${sign}`] = `/placements/${slug}`;
+  }
+  for (const slug of Object.keys(signs)) links[`sign|${slug}`] = `/signs/${slug}`;
+  for (const slug of Object.keys(yearly)) links[`yearly|${slug}`] = `/horoscope/${slug}/2027`;
+  return links;
+}
+
 export function formatEt(utc: string): string {
   return `${new Intl.DateTimeFormat("en-US", { timeZone: SKY_TZ, year: "numeric", month: "short", day: "numeric", hour: "numeric",
     minute: "2-digit" }).format(new Date(utc))} ${SKY_TZ_LABEL}`;

@@ -23,7 +23,7 @@ async function status(url, init) {
 
 // Uptime: the engine must have its ephemeris files (503 otherwise), and the main pages must answer.
 check((await status(`${ENGINE}/ready`)).code === 200, `engine /ready is 200`);
-for (const path of ["/", "/birth-chart", "/how-we-calculate", "/about", "/privacy", "/robots.txt", "/sitemap.xml"]) {
+for (const path of ["/", "/birth-chart", "/my-chart", "/how-we-calculate", "/about", "/privacy", "/robots.txt", "/sitemap.xml"]) {
   const { code } = await status(`${SITE}${path}`);
   check(code === 200, `${path} is 200 (got ${code})`);
 }

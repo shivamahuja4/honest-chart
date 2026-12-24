@@ -5,16 +5,17 @@ import { CALCULATORS, MOON_MONTHS, RETRO_PLANETS } from "./toolsData";
 // Registry of every static page: drives the sitemap and keeps real modified dates.
 // Update `updated` when a page's content changes. Every new page set gets its own child sitemap.
 // `updated` is empty for pages rebuilt daily: their sitemap entry carries no lastmod rather than a stale one.
+// /my-chart is left out on purpose: it is a personal page (noindex), so it belongs in no sitemap.
 export type StaticPage = { path: string; title: string; updated: string };
 
 export const STATIC_PAGES: StaticPage[] = [
-  { path: "/", title: "Home", updated: "2026-12-21" },
+  { path: "/", title: "Home", updated: "2026-12-24" },
   { path: "/today", title: "Today's sky", updated: "2026-12-15" },
   { path: "/birth-chart", title: "Birth chart", updated: "2026-12-15" },
   { path: "/how-we-calculate", title: "How we calculate", updated: "2026-12-15" },
   { path: "/about", title: "About", updated: "2026-12-15" },
   { path: "/contact", title: "Contact", updated: "2026-12-15" },
-  { path: "/privacy", title: "Privacy", updated: "2026-12-21" },
+  { path: "/privacy", title: "Privacy", updated: "2026-12-24" },
   { path: "/terms", title: "Terms", updated: "2026-12-15" },
 ];
 
