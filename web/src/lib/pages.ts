@@ -55,6 +55,13 @@ export const BIRTHDAY_PAGES: StaticPage[] = [
   ...BIRTHDAYS.map((b) => ({ path: `/birthday/${b.slug}`, title: `${b.label} zodiac sign`, updated: TOOLS_UPDATED })),
 ];
 
+// The 366 day pages stay live for visitors but are kept out of Google's index for now (noindex, follow; left out of
+// the sitemap and IndexNow). Google dropped many of our pages as "crawled, currently not indexed" a week after launch,
+// most likely because a new domain published ~690 mostly templated URLs at once (Shivam's call, 24 Dec 2026). Set to
+// true once the day pages carry enough unique text to stand on their own.
+export const BIRTHDAY_DAYS_INDEXED = false;
+export const BIRTHDAY_INDEXED_PAGES: StaticPage[] = BIRTHDAY_DAYS_INDEXED ? BIRTHDAY_PAGES : BIRTHDAY_PAGES.slice(0, 1);
+
 // Child sitemaps listed in the sitemap index. Add one entry per page set. The evergreen sets (signs, compatibility,
 // placements, the 2027 yearly horoscopes and sky events) list only approved pages: see EVERGREEN_SITEMAPS in
 // src/lib/evergreen.ts.
@@ -62,5 +69,5 @@ export const SITEMAPS = [
   { path: "/sitemaps/pages.xml", pages: STATIC_PAGES },
   { path: "/sitemaps/horoscopes.xml", pages: HOROSCOPE_PAGES },
   { path: "/sitemaps/tools.xml", pages: TOOL_PAGES },
-  { path: "/sitemaps/birthdays.xml", pages: BIRTHDAY_PAGES },
+  { path: "/sitemaps/birthdays.xml", pages: BIRTHDAY_INDEXED_PAGES },
 ];

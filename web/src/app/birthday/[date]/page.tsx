@@ -8,6 +8,7 @@ import { BIRTHDAYS, BIRTHSTONES, birthdayFor, birthdayFromSlug, birthdayYears, d
 import { SIGN_FACTS, SIGN_GLYPHS, SIGNS } from "@/lib/chart";
 import { formatEt, getAlmanac, getTexts, signSlug } from "@/lib/evergreen";
 import { pageMeta } from "@/lib/meta";
+import { BIRTHDAY_DAYS_INDEXED } from "@/lib/pages";
 import { absoluteUrl } from "@/lib/site";
 
 // 366 fixed pages, one per calendar day, built once: the almanac they read never changes for an engine version.
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/birthday/[date]">
   if (!b) return {};
   const s = summarize(birthdayYears(await getAlmanac(), b));
   const signs = s.signs.join(" or ");
-  return pageMeta(
+  const meta = pageMeta(
     `/birthday/${b.slug}`,
     s.cusp ? `${b.label} zodiac sign: ${signs}?` : `${b.label} zodiac sign is ${s.mainSign}: birthday facts`,
     s.cusp
@@ -31,6 +32,8 @@ export async function generateMetadata({ params }: PageProps<"/birthday/[date]">
       : `Born on ${b.label}? Your zodiac sign is ${s.mainSign}. Your decan, element, modality, ruling planet, birthstone and the weekday your birthday falls on, worked out exactly.`,
     true,
   );
+  // Live for visitors, out of Google's index for now: see BIRTHDAY_DAYS_INDEXED in src/lib/pages.ts.
+  return BIRTHDAY_DAYS_INDEXED ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 function YearRow({ y }: { y: BirthdayYear }) {
