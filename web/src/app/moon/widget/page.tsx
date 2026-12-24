@@ -11,8 +11,10 @@ export const metadata = pageMeta(
   "Add today's Moon phase to your website or blog for free: phase, % lit, Moon sign and the next full or new Moon, updated daily. Copy one snippet, no sign-up.",
 );
 
+// The credit link is our plain name with rel="nofollow", and keeping it is optional: Google's spam policies count
+// keyword links spread through widgets, and links required by terms, as link spam. The widget is for visitors.
 const CODE = `<iframe src="${absoluteUrl("/embed/moon")}" width="320" height="190" style="border:0;max-width:100%" title="Moon phase today" loading="lazy"></iframe>
-<p style="font:13px sans-serif;margin:4px 0 0"><a href="${absoluteUrl("/moon")}">Moon phase today</a> by ${SITE.name}</p>`;
+<p style="font:13px sans-serif;margin:4px 0 0">Moon phase by <a href="${absoluteUrl("/moon")}" rel="nofollow">${SITE.name}</a></p>`;
 
 export default function MoonWidgetPage() {
   return (
@@ -31,7 +33,7 @@ export default function MoonWidgetPage() {
         <h2 id="code-h" className="font-display text-xl font-semibold">Copy this code</h2>
         <p className="mt-2 text-[0.9375rem]">Paste it into an HTML block on your page (WordPress: Custom HTML block; Squarespace: Code block; Wix: Embed code).</p>
         <CopyCode code={CODE} />
-        <p className="mt-3 text-sm text-muted">Free for any site. Please keep the credit line under the widget: it&apos;s how we keep this free.</p>
+        <p className="mt-3 text-sm text-muted">Free for any site. The credit line under the widget is optional, and we appreciate it if you keep it.</p>
       </section>
       <p className="mt-8 text-[0.9375rem]">
         The phase and times come from our own calculations (Swiss Ephemeris, US Eastern time). See the full{" "}
