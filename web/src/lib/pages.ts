@@ -31,8 +31,9 @@ export const HOROSCOPE_PAGES: StaticPage[] = [
   ]),
 ];
 
-// Tools: Moon phase and calendar, retrograde status, calculators, sign dates, Chinese zodiac, synastry, personal transits,
-// composite chart, Moon widget (all fixed: 1 + 1 + 1 + 36 + 1 + 8 + 1 + 16 + 1 + 1 + 1 + 1 + 1 = 70 URLs). Pages rebuilt daily carry no lastmod.
+// Tools: Moon phase and calendar, retrograde status, calculators, sign dates, synastry, personal transits,
+// composite chart, Moon widget (all fixed: 1 + 1 + 1 + 36 + 1 + 8 + 1 + 16 + 1 + 1 + 1 + 1 = 69 URLs). Pages rebuilt daily carry no lastmod.
+// /chinese-zodiac is the hub of the Chinese zodiac texts, so its entry is in /sitemaps/chinese-zodiac.xml only.
 const TOOLS_UPDATED = "2026-12-21";
 export const TOOL_PAGES: StaticPage[] = [
   { path: "/moon", title: "Moon phase today", updated: "" },
@@ -44,7 +45,6 @@ export const TOOL_PAGES: StaticPage[] = [
   { path: "/calculators", title: "Calculators", updated: TOOLS_UPDATED },
   ...CALCULATORS.map((c) => ({ path: `/calculators/${c.slug}`, title: c.name, updated: TOOLS_UPDATED })),
   { path: "/zodiac-sign-dates", title: "Zodiac sign dates", updated: TOOLS_UPDATED },
-  { path: "/chinese-zodiac", title: "Chinese zodiac", updated: "" },
   { path: "/synastry", title: "Synastry chart", updated: TOOLS_UPDATED },
   { path: "/composite", title: "Composite chart", updated: TOOLS_UPDATED },
   { path: "/transits", title: "Your transits today", updated: TOOLS_UPDATED },

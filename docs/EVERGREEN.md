@@ -65,7 +65,7 @@ Built only from engine data, so they are live without a content text. 66 URLs, a
 | Retrograde planets now, per planet | `/retrograde`, `/retrograde/<planet>` (Mercury to Pluto) | 9 | daily |
 | Calculators hub and 16 calculators | `/calculators`, `/calculators/<tool>` | 17 | never |
 | Zodiac sign dates | `/zodiac-sign-dates` | 1 | never |
-| Chinese zodiac years | `/chinese-zodiac` | 1 | daily (current year) |
+| Chinese zodiac years, led by the coming or current New Year (listed in `/sitemaps/chinese-zodiac.xml`) | `/chinese-zodiac` | 1 | daily (current year) |
 | Synastry chart (two people) | `/synastry` | 1 | never |
 | Your transits today (personal, in the browser) | `/transits` | 1 | never |
 | Composite chart (two people) | `/composite` | 1 | never |
