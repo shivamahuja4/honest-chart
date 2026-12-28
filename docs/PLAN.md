@@ -70,6 +70,12 @@ Google has no "ping" any more (retired 2023) and its Indexing API is only for jo
 Google is fed by sitemaps with true modified dates, internal links and Search Console. Code PRs here still need
 Shivam's merge (CLAUDE.md); only texts merge themselves.
 
+Demand check (added 28 Dec 2026): topics are ranked from our own queries when there are any and, while the site has
+too few, from Bing's US impressions for a phrase across all sites (`GetKeywordStats` in the Bing Webmaster API, free, key already
+set). First result: in the latest four weekly figures (to 26 Dec), "chinese new year 2027" had 19,142 Bing US impressions, against 485
+for "mercury retrograde 2027" and 261 for "horoscope 2027". So the Year of the Goat leads the blog and refresh list
+until the New Year on 6 Feb 2027. Existing pages are deepened for it; the pause on new page sets stands.
+
 Baseline, 21 Dec 2026 (Search Console, about 5 days of data): 14 clicks, 1.25K impressions, average position
 45.1, 128 pages indexed. Weekly numbers go in `growth/LOG.md` in the content repo.
 
