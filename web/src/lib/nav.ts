@@ -47,6 +47,7 @@ export async function getNavSections(): Promise<NavSection[]> {
       links: [
         { href: "/my-chart", label: "My chart", hint: "Your saved chart, your day and your month" },
         { href: "/birth-chart", label: "Birth chart", hint: "Your Big Three and full chart, free" },
+        { href: "/birth-sky", label: "3D birth sky", hint: "Stand inside the sky you were born under" },
         { href: "/calculators/big-three", label: "Big Three", hint: "Sun, Moon and rising in one go" },
         { href: "/calculators/rising-sign", label: "Rising sign", hint: "Your ascendant, to the arcminute" },
         { href: "/calculators/moon-sign", label: "Moon sign", hint: "Even without a birth time" },
@@ -97,6 +98,7 @@ export const STRIP: NavLink[] = [
   { href: "/horoscope", label: "Horoscopes" },
   { href: "/birth-chart", label: "Birth chart" },
   { href: "/blog", label: "Blog" },
+  { href: "/birth-sky", label: "3D sky" },
   { href: "/my-chart", label: "My chart" },
   { href: "/moon", label: "Moon" },
   { href: "/calculators", label: "Calculators" },

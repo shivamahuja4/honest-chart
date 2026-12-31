@@ -339,9 +339,16 @@ export function BirthChartTool({ links = {}, focus, submitLabel = "Calculate my 
           <section aria-labelledby="wheel-h">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="wheel-h" className="font-display text-2xl font-semibold">Your chart wheel</h2>
+              <div className="flex flex-wrap gap-2">
+              {lastInput ? (
+                <Link href={`/birth-sky#${encodeChartFragment(lastInput, lastPlace)}`} className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-[0.9375rem] font-medium text-accent-text hover:opacity-90">
+                  See this sky in 3D
+                </Link>
+              ) : null}
               <button type="button" onClick={copyChartLink} className="min-h-11 rounded-full border border-border px-4 text-[0.9375rem] font-medium hover:bg-surface-2">
                 {copied ? "Chart link copied" : "Copy chart link"}
               </button>
+              </div>
             </div>
             {copied ? (
               <p className="mt-1 text-sm text-muted">This link holds your birth details, so anyone you send it to can see your chart.</p>

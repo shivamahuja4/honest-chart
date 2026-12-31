@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+import birth_sky
 import birth_time as bt
 import chart as C
 from cities import search_cities
@@ -70,6 +71,13 @@ def ready():
 @app.post("/api/chart", dependencies=[Depends(require_site_key)])
 def chart(req: ChartRequest):
     return _chart(req)
+
+
+@app.post("/api/birth-sky", dependencies=[Depends(require_site_key)])
+def birth_sky_view(req: ChartRequest):
+    """The chart plus where each body stood in the local sky, for the 3D birth sky."""
+    result = _chart(req)
+    return {**result, "sky": birth_sky.birth_sky(result)}
 
 
 @app.post("/api/big-three", dependencies=[Depends(require_site_key)])

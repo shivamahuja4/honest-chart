@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { pageMeta } from "@/lib/meta";
 import { Prose } from "@/components/Prose";
 import { SITE } from "@/lib/site";
@@ -57,6 +59,13 @@ export default function HowWeCalculate() {
         Every time we change the code, an automatic test compares our results with NASA JPL&apos;s DE421 ephemeris at
         150 random moments between 1901 and 2049. In our latest run the Moon agreed within 1.5 arc-seconds and every
         other planet within 0.3 arc-seconds. That is far finer than the whole arc-minutes we display.
+      </p>
+
+      <h2>The 3D birth sky</h2>
+      <p>
+        The <Link href="/birth-sky">3D birth sky</Link> uses the same positions as your chart, plus how high each planet
+        stood at your birthplace. We check those heights against DE421 too, and they agree within a hundredth of a degree. Positions are as seen from the
+        Earth&apos;s centre, as in every birth chart, so from the ground the Moon can sit up to one degree lower. Planet sizes and scenery are artwork.
       </p>
 
       <h2>Your birth time</h2>
