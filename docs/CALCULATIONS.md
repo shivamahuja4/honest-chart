@@ -7,8 +7,8 @@ to `engine/chart.py` or `engine/birth_time.py`.
 |---|---|
 | **Code** | `engine/chart.py`, `engine/birth_time.py`; tests in `engine/tests/` |
 | **Ephemeris** | Swiss Ephemeris 2.10.03 (pyswisseph) with the `.se1` data files, 1800 to 2400. No silent fallback: missing files raise an error and `/ready` returns 503 |
-| **Evidence** | Independent cross-check against NASA JPL DE421 (section 6), run in CI |
-| **Last updated** | 15 Dec 2026 |
+| **Evidence** | Independent cross-check against NASA JPL DE421 (section 10), run in CI |
+| **Last updated** | 31 Dec 2026 |
 
 ## 1. Settings
 
@@ -48,7 +48,7 @@ An aspect is "applying" when its orb is getting smaller, judged from the two bod
   both UTC offsets; the site then asks the visitor to choose `earlier` or `later`.
 
 Known limit: the standard IANA database merges zones that have agreed since 1970, so offsets before 1970 can be
-wrong for smaller places with their own history. US and UK cases are tested from the laws (section 6); a
+wrong for smaller places with their own history. US and UK cases are tested from the laws (section 10); a
 "backzone" build for older births is an open item.
 
 ## 4. Unknown birth time
@@ -212,7 +212,31 @@ Evidence (`engine/tests/test_tools.py`, in CI), measured 21 Dec 2026:
 | Moon phase at birth for a test birth | Skyfield elongation and `fraction_illuminated` on DE421 | elongation within 0.01°, share lit within 1 percentage point |
 | Composite points for two test births | midpoints of DE421 longitudes | within 5″ |
 
-## 9. Evidence
+## 9. Birth sky (`engine/birth_sky.py`, `POST /api/birth-sky`, page `/birth-sky`)
+
+The 3D view of the sky at a birth. The response is the birth chart plus, for each body, its ecliptic latitude,
+distance, altitude and azimuth, and the sidereal time, obliquity and precession that turn the sky for that place.
+
+- **Geocentric, like the chart.** The sky and the wheel show the same positions. Seen from the ground the Moon can
+  stand up to 1° lower than shown (parallax); refraction is left out too. Altitudes are shown as whole degrees.
+- **Azimuth** runs from north through east.
+- **Nodes and Part of Fortune** lie on the ecliptic (latitude 0). They and Lilith have no distance and are drawn as
+  points of light, not planets.
+- **Unknown birth time:** planets at local noon, and no horizon, ground, houses or angles.
+- **Stars and constellation lines:** J2000 catalogue positions moved to the birth date by precession in ecliptic
+  longitude (IAU 2006 rate). Proper motion and the slow turn of the ecliptic itself are left out.
+- **Drawn, not calculated:** planet sizes (far larger than life, nudged apart where they would overlap), planet
+  surfaces, the lake and mountains (made in Blender, scripts in `art/`). Moon and planet phases follow the real
+  Sun, Earth and body geometry.
+
+| Check | Reference | Result, 31 Dec 2026 | Tolerance |
+|---|---|---|---|
+| Altitude and azimuth, ten bodies, 40 random times and places | DE421 through Skyfield | under 0.01° | 0.01° |
+| Ecliptic latitude and distance, same set | DE421 | within tolerance | 0.001°, 0.1% |
+| Aldebaran, Regulus and Spica in 1905, 1969 and 2048 | Skyfield | within tolerance | 0.1° |
+| The 3D scene's own rotation, every body in the sample sky (`web/src/lib/birthSky.test.ts`) | The engine's altitudes and azimuths | within tolerance | 0.01° altitude, 0.02° azimuth |
+
+## 10. Evidence
 
 ### NASA JPL DE421 cross-check (`engine/tests/test_crosscheck_de421.py`, in CI)
 

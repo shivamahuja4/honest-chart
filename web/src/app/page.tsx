@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { CompatibilityPicker } from "@/components/CompatibilityPicker";
@@ -82,6 +83,19 @@ export default async function Home() {
             Read today&apos;s horoscope
           </Link>
         </div>
+      </section>
+      <section aria-labelledby="sky-h" className="mx-auto mb-10 max-w-5xl px-4">
+        <Link href="/birth-sky" data-theme="dark" className="group relative block overflow-hidden rounded-2xl border border-border bg-bg text-text">
+          <Image src="/sky/poster.webp" alt="" width={1600} height={900} unoptimized className="h-72 w-full object-cover sm:h-96" />
+          <span className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
+          <span className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-6">
+            <span className="max-w-lg">
+              <span id="sky-h" role="heading" aria-level={2} className="block font-display text-2xl font-semibold sm:text-3xl">Stand inside the sky you were born under</span>
+              <span className="mt-1 block text-[0.9375rem] text-muted">Look around in 3D, then watch it fold into your birth chart.</span>
+            </span>
+            <span className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-medium text-accent-text group-hover:opacity-90">See it in 3D</span>
+          </span>
+        </Link>
       </section>
       <section aria-label="Your sign" className="mx-auto mb-10 grid max-w-5xl gap-4 px-4">
         <MyChartTeaser />

@@ -1,4 +1,5 @@
 import { type Chart, SIGN_GLYPHS, glyph } from "@/lib/chart";
+import { spread } from "@/lib/wheelSpread";
 
 // The chart wheel, drawn as plain SVG from engine numbers. The Ascendant sits at 9 o'clock and the zodiac runs
 // counter-clockwise, the usual Western layout. Without a birth time there are no houses, so 0° Aries sits at
@@ -15,31 +16,9 @@ const MIN_GAP = 8; // degrees kept between neighbouring glyphs
 
 function polar(r: number, lon: number, rot: number) {
   const a = ((180 + lon - rot) * Math.PI) / 180;
-  return { x: C + r * Math.cos(a), y: C - r * Math.sin(a) };
-}
-
-// Spread crowded glyphs apart while keeping their order; the tick on the ring still marks the true degree.
-function spread(lons: number[]): number[] {
-  const order = lons.map((l, i) => ({ l, i })).sort((a, b) => a.l - b.l);
-  const pos = order.map((o) => o.l);
-  for (let pass = 0; pass < 30; pass++) {
-    let moved = false;
-    for (let k = 0; k < pos.length; k++) {
-      const next = (k + 1) % pos.length;
-      let gap = pos[next] - pos[k];
-      if (next === 0) gap += 360;
-      if (gap < MIN_GAP && pos.length > 1) {
-        const push = (MIN_GAP - gap) / 2;
-        pos[k] -= push;
-        pos[next] += push;
-        moved = true;
-      }
-    }
-    if (!moved) break;
-  }
-  const out = new Array<number>(lons.length);
-  order.forEach((o, k) => (out[o.i] = pos[k]));
-  return out;
+  // Rounded: Node and browsers can differ in the last digit of a sine, and server and browser HTML must match.
+  const px = (v: number) => Math.round(v * 1000) / 1000;
+  return { x: px(C + r * Math.cos(a)), y: px(C - r * Math.sin(a)) };
 }
 
 const HARD = new Set(["square", "opposition"]);
@@ -47,7 +26,7 @@ const HARD = new Set(["square", "opposition"]);
 export function ChartWheel({ chart }: { chart: Chart }) {
   const rot = chart.angles?.ascendant.longitude ?? 0;
   const bodies = chart.bodies;
-  const shown = spread(bodies.map((b) => b.longitude));
+  const shown = spread(bodies.map((b) => b.longitude), MIN_GAP);
   const byName = Object.fromEntries(bodies.map((b) => [b.name, b]));
   const lines = chart.aspects.filter((a) => a.aspect !== "conjunction" && byName[a.a] && byName[a.b]);
 

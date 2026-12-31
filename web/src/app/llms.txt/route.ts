@@ -16,6 +16,7 @@ calculations.
 
 ## Tools
 ${link("/birth-chart", "Birth chart calculator", "free natal chart with Big Three, houses (Placidus default) and aspects; works without a birth time")}
+${link("/birth-sky", "3D birth sky", "the real sky at a birth in 3D, planets above and below the horizon, folding into the chart wheel")}
 ${link("/calculators", "Astrology calculators", "rising sign, Moon sign, Venus, Mars, North Node, Chiron, Lilith, Saturn return and more")}
 ${link("/moon", "Moon phase today", "current phase and how much is lit; month-by-month Moon calendars 2026 to 2028")}
 ${link("/retrograde", "Retrograde planets now", "which planets are retrograde today, when each turns direct, and every retrograde 2026 to 2028")}

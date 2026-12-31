@@ -9,10 +9,11 @@ import { CALCULATORS, MOON_MONTHS, RETRO_PLANETS } from "./toolsData";
 export type StaticPage = { path: string; title: string; updated: string };
 
 export const STATIC_PAGES: StaticPage[] = [
-  { path: "/", title: "Home", updated: "2026-12-24" },
+  { path: "/", title: "Home", updated: "2026-12-31" },
   { path: "/today", title: "Today's sky", updated: "2026-12-15" },
   { path: "/birth-chart", title: "Birth chart", updated: "2026-12-15" },
-  { path: "/how-we-calculate", title: "How we calculate", updated: "2026-12-15" },
+  { path: "/birth-sky", title: "3D birth sky", updated: "2026-12-31" },
+  { path: "/how-we-calculate", title: "How we calculate", updated: "2026-12-31" },
   { path: "/about", title: "About", updated: "2026-12-15" },
   { path: "/contact", title: "Contact", updated: "2026-12-15" },
   { path: "/privacy", title: "Privacy", updated: "2026-12-24" },
